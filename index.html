@@ -1617,6 +1617,12 @@ Mohon dicek ya Min, terima kasih!`
 
         function closeBantuanChoicesModal() { closeModalEl("bantuan-choices-modal"); }
     function openBantuanChoicesModal() {
+      document.querySelectorAll(".modal-backdrop").forEach(el => {
+        if (el.id && el.id !== "bantuan-choices-modal") {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      });
       const waEl = document.getElementById("bantuan-wa-link");
       if (waEl && typeof storeSettings !== "undefined" && storeSettings?.whatsapp_number) {
         waEl.href = `https://wa.me/${storeSettings.whatsapp_number}?text=${encodeURIComponent("Halo Admin POPIFY.ID, saya butuh bantuan.")}`;
@@ -1677,7 +1683,9 @@ Mohon dicek ya Min, terima kasih!`
     }
 
     function runAutoResponder(userText, tid, localKey) {
-      const q = String(userText || "").toLowerCase();
+      const q = String(userText || "").toLowerCase().trim();
+      const tokens = q.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+      const isGreeting = tokens.some(t => ["halo","hai","hi","p","min","admin","pagi","siang","sore","malam","permisi","assalamualaikum","gan","kak"].includes(t));
       let reply = null;
       let actionType = null;
 
@@ -1690,6 +1698,9 @@ Mohon dicek ya Min, terima kasih!`
       } else if (q.includes("garansi") || q.includes("stok") || q.includes("promo") || q.includes("harga")) {
         reply = "Detail paket, durasi, dan garansi tersedia pada tiap kartu produk di katalog POPIFY.ID. Jika ingin memastikan stok tertentu atau kendala akun, klik Chat dengan Admin ya.";
         actionType = "agent";
+      } else if (isGreeting || q.length <= 4) {
+        reply = "Halo! Ada yang bisa dibantu di POPIFY.ID? Kamu bisa tanya soal pesanan, pembayaran, garansi, atau klik tombol Pesanan Saya / Chat dengan Admin di bawah.";
+        actionType = "orders";
       }
 
       if (!reply) return;
