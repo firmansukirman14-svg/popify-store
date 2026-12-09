@@ -337,7 +337,7 @@
   <!-- DESKTOP FLOATING HELP BUTTON -->
   <button onclick="toggleHelpPopup()" class="hidden sm:flex fixed bottom-5 right-5 z-40 items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white pl-3.5 pr-4 py-3 rounded-full shadow-xl font-bold text-xs transition active:scale-95">
     <span>🤖</span>
-    <span>Bantuan</span>
+    <span onclick="openBantuanChoicesModal()">Bantuan</span>
   </button>
 
   <!-- MOBILE BOTTOM NAVIGATION BAR -->
@@ -353,7 +353,7 @@
     </button>
     <button onclick="toggleHelpPopup()" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
       <span class="text-base leading-none mb-1">💬</span>
-      <span>Bantuan</span>
+      <span onclick="openBantuanChoicesModal()">Bantuan</span>
     </button>
     <button onclick="handleAccountNavClick()" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
       <span class="text-base leading-none mb-1">👤</span>
