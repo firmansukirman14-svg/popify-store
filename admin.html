@@ -570,7 +570,7 @@
       const vListEl = document.getElementById('admin-vouchers-list');
       const bListEl = document.getElementById('admin-banners-list');
       const [vRes, bRes] = await Promise.all([
-        db.from('vouchers').select('*').order('created_at', { ascending: false }),
+        db.from('vouchers').select('*'),
         db.from('banners').select('*').order('sort_order')
       ]);
       if (vRes.error) {
