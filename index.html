@@ -1225,7 +1225,17 @@
           : o.status === 'Ditolak' ? 'bg-rose-100 text-rose-700'
           : 'bg-amber-100 text-amber-700';
         const itemsText = (o.items || []).map(i => `${i.product_name} (${i.variant_name}) x${i.qty}`).join(', ');
-        const waMsg = encodeURIComponent(`Halo Admin POPIFY.ID, mohon konfirmasi pesanan saya dengan Kode: ${o.order_code}`);
+        const waMsg = encodeURIComponent(
+`Halo Admin POPIFY.ID, saya mau konfirmasi pembayaran & aktivasi pesanan berikut:
+
+• Kode Order: ${o.order_code}
+• Tujuan / Pembeli: ${o.customer_name || "-"}
+• Item: ${itemsText || "-"}
+• Total Bayar: ${rp(o.total)}
+• Pembayaran: ${o.payment_method || "-"}
+
+Mohon dicek ya Min, terima kasih!`
+);
         return `
           <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
