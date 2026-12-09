@@ -40,13 +40,13 @@
       </div>
     </header>
     <div class="bg-white border-b border-slate-200 sticky top-14 z-30">
-      <div class="max-w-5xl mx-auto px-3 py-2 flex gap-2 overflow-x-auto no-scrollbar text-xs font-bold">
-        <button onclick="switchTab('orders')" id="tab-orders" class="adm-tab px-3 py-2 rounded-xl bg-blue-600 text-white shrink-0">🧾 Pesanan & Profit</button>
-        <button onclick="switchTab('products')" id="tab-products" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">📦 Produk & Variasi</button>
-        <button onclick="switchTab('vouchers')" id="tab-vouchers" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">🎟️ Voucher & Banner</button>
-        <button onclick="switchTab('payments')" id="tab-payments" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">💳 Bayar & QRIS</button>
-        <button onclick="switchTab('content')" id="tab-content" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">⚙️ Telegram & Toko</button>
-        <button onclick="switchTab('chat')" id="tab-chat" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">💬 Live Chat</button>
+      <div class="max-w-5xl mx-auto px-3 py-1.5 flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-bold">
+        <button onclick="switchTab('orders')" id="tab-orders" class="adm-tab px-2.5 py-1.5 rounded-lg bg-blue-600 text-white shrink-0">🧾 Pesanan</button>
+        <button onclick="switchTab('products')" id="tab-products" class="adm-tab px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">📦 Produk</button>
+        <button onclick="switchTab('vouchers')" id="tab-vouchers" class="adm-tab px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">🎟️ Promo & Banner</button>
+        <button onclick="switchTab('payments')" id="tab-payments" class="adm-tab px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">💳 Bayar</button>
+        <button onclick="switchTab('content')" id="tab-content" class="adm-tab px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">⚙️ Pengaturan</button>
+        <button onclick="switchTab('chat')" id="tab-chat" class="adm-tab px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">💬 Chat</button>
       </div>
     </div>
     <main class="max-w-5xl mx-auto px-4 pt-5">
@@ -128,18 +128,28 @@
           <div id="admin-vouchers-list" class="grid sm:grid-cols-2 gap-2 pt-2 border-t"></div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 border space-y-2.5">
-          <h3 class="font-extrabold text-sm">🖼️ Kelola Banner Promo</h3>
-          <div class="grid sm:grid-cols-3 gap-2">
-            <input type="text" id="b-badge" placeholder="Badge (PROMO)" class="px-3 py-2 rounded-xl border" />
-            <input type="text" id="b-title" placeholder="Judul Banner *" class="sm:col-span-2 px-3 py-2 rounded-xl border font-bold" />
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-xs sm:text-sm text-slate-900">🖼️ Kelola Banner Promo</h3>
+            <span class="text-[10px] text-slate-400 font-semibold">Opsional: upload gambar banner</span>
           </div>
-          <div class="grid sm:grid-cols-3 gap-2">
-            <input type="text" id="b-sub" placeholder="Subjudul..." class="sm:col-span-2 px-3 py-2 rounded-xl border" />
-            <select id="b-cat" class="px-3 py-2 rounded-xl border font-bold bg-white"><option value="Semua">Semua</option><option value="AI">AI</option><option value="Streaming">Streaming</option><option value="Editing">Editing</option></select>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="b-badge" placeholder="Badge (PROMO)" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs" />
+            <input type="text" id="b-title" placeholder="Judul Banner *" class="sm:col-span-2 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold" />
           </div>
-          <button onclick="createBanner()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-extrabold">+ Tambah Banner</button>
-          <div id="admin-banners-list" class="space-y-2 pt-2 border-t"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="b-sub" placeholder="Subjudul singkat..." class="sm:col-span-2 px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs" />
+            <select id="b-cat" class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white"><option value="Semua">Semua</option><option value="AI">AI</option><option value="Streaming">Streaming</option><option value="Editing">Editing</option></select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 p-2 rounded-xl bg-slate-50 border border-dashed border-slate-300">
+            <input type="file" id="b-img-file" accept="image/*" onchange="handleBannerFileSelect(event)" class="text-[11px] text-slate-600 file:mr-2 file:px-2.5 file:py-1 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-bold" />
+            <button type="button" id="b-img-clear" onclick="clearBannerImage()" class="hidden px-2 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold text-[10px]">Hapus Gambar</button>
+          </div>
+          <div id="b-img-preview-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-900 max-h-36">
+            <img id="b-img-preview" alt="Preview Banner" class="w-full h-36 object-cover" />
+          </div>
+          <button type="button" onclick="createBanner()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition">+ Tambah Banner</button>
+          <div id="admin-banners-list" class="grid sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100"></div>
         </div>
       </section>
 
@@ -595,13 +605,26 @@
       }
       if (bRes.error) {
         bListEl.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold">Gagal memuat banner: ${bRes.error.message}</div>`;
+      } else if (!bRes.data || !bRes.data.length) {
+        bListEl.innerHTML = `<div class="col-span-full p-2.5 rounded-xl bg-slate-50 border text-slate-500">Belum ada banner promo tersimpan.</div>`;
       } else {
-        bListEl.innerHTML = (bRes.data || []).map(b => `
-          <div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center">
-            <div class="font-bold">${b.title}</div>
-            <button type="button" onclick="deleteBanner('${b.id}')" class="text-rose-600 font-bold">Hapus</button>
-          </div>
-        `).join('');
+        bListEl.innerHTML = bRes.data.map(b => {
+          const rawSub = String(b.subtitle || '');
+          const imgSrc = b.image_url || (rawSub.startsWith('__img__:') ? rawSub.slice(8) : '');
+          const cleanSub = rawSub.startsWith('__img__:') ? '' : rawSub;
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${imgSrc ? `<img src="${imgSrc}" alt="${b.title}" class="w-16 h-11 rounded-lg object-cover border shrink-0 bg-slate-200" />` : `<div class="w-16 h-11 rounded-lg bg-blue-50 text-blue-700 font-extrabold text-[10px] flex items-center justify-center shrink-0 border border-blue-100">${b.badge_text || 'PROMO'}</div>`}
+                <div class="min-w-0">
+                  <div class="font-extrabold text-xs text-slate-900 truncate">${b.title}</div>
+                  <div class="text-[10px] text-slate-500 truncate">${cleanSub || (`Kategori: ${b.target_category || 'Semua'}`)}</div>
+                </div>
+              </div>
+              <button type="button" onclick="deleteBanner('${b.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-bold text-[11px] shrink-0">Hapus</button>
+            </div>
+          `;
+        }).join('');
       }
     }
     async function createVoucher() {
@@ -616,10 +639,75 @@
       loadVouchersAndBanners();
     }
     async function deleteVoucher(id) { await db.from('vouchers').delete().eq('id', id); loadVouchersAndBanners(); }
+    let pendingBannerDataUrl = '';
+    function compressBannerImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1200;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+    async function handleBannerFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        pendingBannerDataUrl = await compressBannerImage(file);
+        document.getElementById('b-img-preview').src = pendingBannerDataUrl;
+        document.getElementById('b-img-preview-wrap').classList.remove('hidden');
+        document.getElementById('b-img-clear').classList.remove('hidden');
+      } catch (err) {
+        alert('Gagal memproses gambar banner: ' + (err.message || err));
+      }
+    }
+    function clearBannerImage() {
+      pendingBannerDataUrl = '';
+      const fileEl = document.getElementById('b-img-file');
+      if (fileEl) fileEl.value = '';
+      document.getElementById('b-img-preview').src = '';
+      document.getElementById('b-img-preview-wrap').classList.add('hidden');
+      document.getElementById('b-img-clear').classList.add('hidden');
+    }
     async function createBanner() {
-      const title = document.getElementById('b-title').value.trim(); if (!title) return;
-      await db.from('banners').insert({ badge_text: document.getElementById('b-badge').value.trim() || 'PROMO', title, subtitle: document.getElementById('b-sub').value.trim(), target_category: document.getElementById('b-cat').value, cta_text: 'Belanja Sekarang', is_active: true });
-      document.getElementById('b-title').value = ''; loadVouchersAndBanners();
+      const title = document.getElementById('b-title').value.trim();
+      const subText = document.getElementById('b-sub').value.trim();
+      if (!title && !pendingBannerDataUrl) return alert('Isi judul banner atau upload gambar banner.');
+      const finalTitle = title || 'Promo Spesial POPIFY.ID';
+      const payload = {
+        badge_text: document.getElementById('b-badge').value.trim() || 'PROMO',
+        title: finalTitle,
+        subtitle: subText,
+        target_category: document.getElementById('b-cat').value,
+        cta_text: 'Belanja Sekarang',
+        is_active: true
+      };
+      if (pendingBannerDataUrl) payload.image_url = pendingBannerDataUrl;
+      let res = await db.from('banners').insert(payload);
+      if (res.error && pendingBannerDataUrl && String(res.error.message || '').toLowerCase().includes('image_url')) {
+        delete payload.image_url;
+        payload.subtitle = '__img__:' + pendingBannerDataUrl;
+        res = await db.from('banners').insert(payload);
+      }
+      if (res.error) return alert('Gagal menyimpan banner: ' + res.error.message);
+      document.getElementById('b-title').value = '';
+      document.getElementById('b-sub').value = '';
+      document.getElementById('b-badge').value = '';
+      clearBannerImage();
+      loadVouchersAndBanners();
     }
     async function deleteBanner(id) { await db.from('banners').delete().eq('id', id); loadVouchersAndBanners(); }
     async function loadPayments() {
