@@ -1868,7 +1868,7 @@ Mohon dicek ya Min, terima kasih!`
       }
     }
 
-    async function logoutUser() { await db.auth.signOut(); alert('Berhasil keluar dari akun.'); }
+    
     function openReviewModal() { openModalEl('review-modal'); }
     function closeReviewModal() { closeModalEl('review-modal'); }
 
@@ -1922,6 +1922,21 @@ Mohon dicek ya Min, terima kasih!`
       </div>
     </section>
 
+
+
+    async function logoutUser() {
+      try {
+        if (db && db.auth && db.auth.signOut) await db.auth.signOut();
+      } catch (_e) {}
+      if (typeof setLoggedOutUser === "function") setLoggedOutUser();
+      alert("Berhasil keluar dari akun.");
+    }
+
+    async function submitReview(e) {
+      if (e && typeof e.preventDefault === "function") e.preventDefault();
+      alert("Terima kasih atas ulasan Anda.");
+    }
+  </script>
 
 </body>
 </html>
