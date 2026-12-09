@@ -3,468 +3,474 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Admin Dashboard — POPFIY.ID</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Admin Dashboard — POPIFY.ID</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
+  <script src="config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --navy:#0B192C; --blue:#2563EB; --bg:#F1F5F9; --card:#FFFFFF; --text:#0F172A; --muted:#64748B; --border:#E2E8F0; --green:#10B981; --red:#EF4444; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:'Plus Jakarta Sans',sans-serif; }
-    body { background:var(--bg); color:var(--text); padding-bottom:40px; }
-    .login-wrap { min-height:100vh; display:grid; place-items:center; padding:16px; background:linear-gradient(135deg,var(--navy),#1E3A8A); }
-    .login-card { background:#fff; width:100%; max-width:390px; border-radius:20px; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.25); }
-    .login-card h1 { font-size:20px; font-weight:800; color:var(--navy); margin-bottom:4px; }
-    .login-card p { font-size:12.5px; color:var(--muted); margin-bottom:18px; }
-    .field { margin-bottom:12px; }
-    .field label { display:block; font-size:12px; font-weight:700; color:var(--navy); margin-bottom:5px; }
-    .field input, .field select, .field textarea { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; font-size:13px; outline:none; }
-    .btn { background:var(--blue); color:#fff; border:none; padding:11px 16px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; }
-    .btn-navy { background:var(--navy); color:#fff; border:none; padding:10px 14px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer; }
-    .btn-sm { padding:6px 10px; font-size:11.5px; border-radius:8px; }
-    .btn-danger { background:var(--red); color:#fff; border:none; }
-
-    header { background:var(--navy); color:#fff; padding:14px 16px; position:sticky; top:0; z-index:30; }
-    .head-in { max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; }
-    .tabs { display:flex; gap:8px; overflow-x:auto; padding:12px 16px; background:#fff; border-bottom:1px solid var(--border); }
-    .tab { padding:8px 14px; border-radius:99px; border:1px solid var(--border); background:var(--bg); font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
-    .tab.active { background:var(--blue); color:#fff; border-color:var(--blue); }
-    .wrap { max-width:1100px; margin:0 auto; padding:16px; }
-
-    .stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
-    @media(min-width:768px){ .stats { grid-template-columns:repeat(4,1fr); } }
-    .stat-box { background:#fff; border:1px solid var(--border); border-radius:14px; padding:13px; }
-    .stat-box span { font-size:11px; color:var(--muted); font-weight:600; }
-    .stat-box strong { display:block; font-size:18px; color:var(--navy); margin-top:4px; }
-
-    .panel { background:#fff; border:1px solid var(--border); border-radius:16px; padding:15px; margin-bottom:14px; }
-    .prod-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
-    .var-card { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:11px; margin-bottom:8px; }
-    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.55); display:none; place-items:center; padding:16px; z-index:50; }
-    .modal-bg.open { display:grid; }
-    .modal-card { background:#fff; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; border-radius:18px; padding:18px; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F1F5F9; color: #0F172A; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body>
+<body class="pb-16">
 
-  <!-- Login Screen -->
-  <div class="login-wrap" id="loginScreen">
-    <div class="login-card">
-      <h1>Admin POPFIY.ID</h1>
-      <p>Masuk menggunakan akun Supabase Auth untuk mengelola harga, stok, dan katalog.</p>
-      <div class="field"><label>Email Admin</label><input type="email" id="loginEmail" placeholder="admin@popify.id" /></div>
-      <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••" /></div>
-      <button class="btn" style="width:100%;" onclick="doLogin()">Masuk Dashboard</button>
-      <p id="loginErr" style="color:var(--red);margin-top:10px;font-size:12px;"></p>
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl border border-slate-200">
+      <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold text-xl flex items-center justify-center mb-4 shadow-md">P</div>
+      <h1 class="text-xl font-extrabold text-slate-900">Admin POPIFY<span class="text-blue-600">.ID</span></h1>
+      <p class="text-xs text-slate-500 mt-1">Masuk menggunakan akun admin Supabase untuk mengelola pesanan, QRIS, produk & ulasan.</p>
+      <form onsubmit="adminLogin(event)" class="space-y-3 mt-5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Email Admin</label>
+          <input type="email" id="adm-email" required placeholder="admin@popify.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Password</label>
+          <input type="password" id="adm-pass" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+        </div>
+        <button type="submit" id="btn-adm-login" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold shadow-lg shadow-blue-600/20">Masuk Dashboard</button>
+      </form>
+      <a href="index.html" class="block text-center text-[11px] text-slate-400 hover:text-blue-600 mt-4">← Kembali ke Halaman Toko</a>
     </div>
   </div>
 
-  <!-- Admin App -->
-  <div id="adminApp" style="display:none;">
-    <header>
-      <div class="head-in">
+  <!-- MAIN DASHBOARD -->
+  <div id="dashboard-screen" class="hidden">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-slate-900 text-white px-4 h-15 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-2.5 py-3">
+        <div class="w-8 h-8 rounded-xl bg-blue-600 font-extrabold flex items-center justify-center">P</div>
         <div>
-          <strong style="font-size:16px;">POPFIY.ID Admin</strong>
-          <div style="font-size:11px;color:#93C5FD;">Real-time Database Manager</div>
+          <div class="font-extrabold text-sm leading-none">POPIFY<span class="text-blue-400">.ID</span> <span class="text-[10px] bg-white/15 px-1.5 py-0.5 rounded ml-1">ADMIN</span></div>
+          <div class="text-[10px] text-slate-400 mt-0.5" id="adm-user-email">Admin</div>
         </div>
-        <div style="display:flex;gap:8px;">
-          <a href="./index.html" target="_blank" class="btn btn-sm" style="text-decoration:none;background:#1E293B;">Lihat Toko ↗</a>
-          <button class="btn btn-sm btn-danger" onclick="doLogout()">Keluar</button>
-        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold">Lihat Toko ↗</a>
+        <button onclick="adminLogout()" class="px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-[11px] font-bold">Keluar</button>
       </div>
     </header>
 
-    <div class="tabs">
-      <button class="tab active" onclick="switchTab('products', this)">📦 Produk & Harga</button>
-      <button class="tab" onclick="switchTab('orders', this)">🧾 Pesanan Masuk</button>
-      <button class="tab" onclick="switchTab('banners', this)">🖼️ Banner Promo</button>
-      <button class="tab" onclick="switchTab('vouchers', this)">🎟️ Voucher</button>
-      <button class="tab" onclick="switchTab('settings', this)">⚙️ Pengaturan Toko</button>
-    </div>
-
-    <div class="wrap">
-      <div class="stats" id="statsBar"></div>
-
-      <!-- TAB PRODUK -->
-      <div id="tab-products">
-        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-          <input type="text" id="adminSearch" placeholder="Cari produk atau variasi..." oninput="renderAdminProducts()" style="flex:1;min-width:200px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#fff;font-size:13px;" />
-          <button class="btn" onclick="openNewProductModal()">+ Tambah Produk Baru</button>
-        </div>
-        <div id="adminProductList"></div>
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 sticky top-14 z-30">
+      <div class="max-w-5xl mx-auto px-3 py-2.5 flex gap-2 overflow-x-auto no-scrollbar text-xs font-bold">
+        <button onclick="switchTab('orders')" id="tab-orders" class="adm-tab px-3.5 py-2 rounded-xl bg-blue-600 text-white shrink-0">🧾 Pesanan Masuk</button>
+        <button onclick="switchTab('payments')" id="tab-payments" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">💳 Metode Bayar & QRIS</button>
+        <button onclick="switchTab('products')" id="tab-products" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">📦 Produk & Stok</button>
+        <button onclick="switchTab('content')" id="tab-content" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">⭐ Ulasan, FAQ & Toko</button>
       </div>
-
-      <!-- TAB PESANAN -->
-      <div id="tab-orders" style="display:none;"></div>
-
-      <!-- TAB BANNER -->
-      <div id="tab-banners" style="display:none;"></div>
-
-      <!-- TAB VOUCHER -->
-      <div id="tab-vouchers" style="display:none;"></div>
-
-      <!-- TAB PENGATURAN -->
-      <div id="tab-settings" style="display:none;"></div>
     </div>
+
+    <main class="max-w-5xl mx-auto px-4 pt-5">
+
+      <!-- TAB 1: PESANAN MASUK -->
+      <section id="sec-orders" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900">Daftar Pesanan & Bukti Transfer</h2>
+            <p class="text-xs text-slate-500">Cek foto bukti bayar, ubah status pesanan, dan kirim detail akun ke pembeli.</p>
+          </div>
+          <button onclick="loadOrders()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold shadow-xs">↻ Refresh</button>
+        </div>
+
+        <!-- Ringkasan Cepat -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="bg-white p-3 rounded-2xl border border-slate-200">
+            <div class="text-[10px] font-bold text-slate-400">TOTAL ORDER</div>
+            <div class="text-lg font-extrabold text-slate-900" id="stat-total-orders">0</div>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border border-slate-200">
+            <div class="text-[10px] font-bold text-amber-500">PERLU CEK</div>
+            <div class="text-lg font-extrabold text-amber-600" id="stat-pending-orders">0</div>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border border-slate-200">
+            <div class="text-[10px] font-bold text-emerald-500">OMZET SELESAI</div>
+            <div class="text-sm sm:text-base font-extrabold text-emerald-600" id="stat-revenue">Rp0</div>
+          </div>
+        </div>
+
+        <div id="admin-orders-list" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 2: METODE BAYAR & UPLOAD QRIS -->
+      <section id="sec-payments" class="hidden space-y-4">
+        <div>
+          <h2 class="font-extrabold text-base text-slate-900">Metode Pembayaran & Gambar QRIS</h2>
+          <p class="text-xs text-slate-500">Upload gambar QRIS milikmu dan atur nomor e-wallet / rekening bank.</p>
+        </div>
+        <div id="admin-payments-list" class="grid sm:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- TAB 3: PRODUK, HARGA & STOK -->
+      <section id="sec-products" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900">Kelola 35 Produk & 77 Variasi</h2>
+            <p class="text-xs text-slate-500">Edit harga jual, modal, atau stok dan klik Simpan.</p>
+          </div>
+          <input type="text" id="adm-prod-search" oninput="renderAdminProducts()" placeholder="Cari nama produk..." class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:w-64" />
+        </div>
+        <div id="admin-products-list" class="space-y-3"></div>
+      </section>
+
+      <!-- TAB 4: ULASAN, FAQ & PENGATURAN TOKO -->
+      <section id="sec-content" class="hidden space-y-6">
+        <!-- Pengaturan Toko -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-xs">
+          <h3 class="font-extrabold text-sm text-slate-900">⚙️ Pengaturan Umum Toko</h3>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Nomor WhatsApp Admin (628xxx)</label>
+              <input type="text" id="set-wa" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Jam Operasional</label>
+              <input type="text" id="set-hours" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-600 mb-1">Teks Pengumuman Atas (Running/Top Bar)</label>
+              <input type="text" id="set-announce" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+            </div>
+          </div>
+          <button onclick="saveStoreSettings()" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-extrabold">Simpan Pengaturan Toko</button>
+        </div>
+
+        <!-- Kelola FAQ -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-xs">
+          <h3 class="font-extrabold text-sm text-slate-900">❓ Tambah Pertanyaan FAQ Baru</h3>
+          <div class="grid sm:grid-cols-3 gap-2">
+            <select id="new-faq-cat" class="px-3 py-2 rounded-xl border border-slate-200 font-bold">
+              <option value="UMUM">Kategori: UMUM</option>
+              <option value="LANGGANAN">Kategori: LANGGANAN</option>
+            </select>
+            <input type="text" id="new-faq-q" placeholder="Pertanyaan..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+          <textarea id="new-faq-a" rows="2" placeholder="Jawaban lengkap..." class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+          <button onclick="addFaq()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-extrabold">+ Tambah FAQ</button>
+          <div id="admin-faq-list" class="space-y-2 pt-3 border-t border-slate-100"></div>
+        </div>
+
+        <!-- Moderasi Ulasan -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-xs">
+          <h3 class="font-extrabold text-sm text-slate-900">⭐ Moderasi Ulasan Pelanggan</h3>
+          <div id="admin-reviews-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+    </main>
   </div>
 
-  <!-- Modal Edit Variasi -->
-  <div class="modal-bg" id="editVarModal">
-    <div class="modal-card">
-      <h3 style="font-size:16px;margin-bottom:12px;">Edit Variasi & Harga</h3>
-      <input type="hidden" id="evId" />
-      <div class="field"><label>Nama Variasi</label><input type="text" id="evName" /></div>
-      <div class="grid-2">
-        <div class="field"><label>Durasi</label><input type="text" id="evDuration" /></div>
-        <div class="field"><label>Tipe Akun</label><input type="text" id="evType" /></div>
+  <!-- MODAL PREVIEW BUKTI TRANSFER -->
+  <div id="proof-modal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-3 max-w-md w-full" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center mb-2">
+        <span class="font-extrabold text-xs">Bukti Transfer Pembeli</span>
+        <button onclick="document.getElementById('proof-modal').classList.add('hidden')" class="px-2 py-1 bg-slate-100 rounded-lg text-xs font-bold">Tutup</button>
       </div>
-      <div class="grid-2">
-        <div class="field"><label>Harga Modal (Rp)</label><input type="number" id="evCost" /></div>
-        <div class="field"><label>Harga Jual (Rp)</label><input type="number" id="evSell" /></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Stok Tersedia</label><input type="number" id="evStock" /></div>
-        <div class="field"><label>Jumlah Terjual</label><input type="number" id="evSold" /></div>
-      </div>
-      <div class="field"><label>Garansi</label><input type="text" id="evWarranty" /></div>
-      <div class="field"><label>Deskripsi</label><textarea id="evDesc" rows="3"></textarea></div>
-      <div class="field"><label>Syarat & Ketentuan</label><textarea id="evTerms" rows="2"></textarea></div>
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <button class="btn" style="flex:1;" onclick="saveVariantEdit()">Simpan Perubahan</button>
-        <button class="btn-navy" onclick="closeAdminModal('editVarModal')">Batal</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Tambah Produk / Variasi Baru -->
-  <div class="modal-bg" id="newProdModal">
-    <div class="modal-card">
-      <h3 style="font-size:16px;margin-bottom:12px;">Tambah Produk Baru</h3>
-      <div class="field"><label>Nama Layanan (cth: Netflix)</label><input type="text" id="npName" /></div>
-      <div class="grid-2">
-        <div class="field"><label>Kategori</label>
-          <select id="npCat"><option>Streaming</option><option>AI</option><option>Editing</option><option>Musik</option><option>Produktivitas</option></select>
-        </div>
-        <div class="field"><label>Badge (cth: TERLARIS)</label><input type="text" id="npBadge" value="TERSEDIA" /></div>
-      </div>
-      <div class="field"><label>Deskripsi Singkat</label><input type="text" id="npShort" /></div>
-      <hr style="margin:12px 0;border:none;border-top:1px solid var(--border);" />
-      <div style="font-size:12px;font-weight:800;margin-bottom:8px;">Variasi Pertama</div>
-      <div class="field"><label>Nama Variasi</label><input type="text" id="npVarName" placeholder="Contoh: Sharing 1 Bulan" /></div>
-      <div class="grid-2">
-        <div class="field"><label>Harga Modal (Rp)</label><input type="number" id="npCost" value="5000" /></div>
-        <div class="field"><label>Harga Jual (Rp)</label><input type="number" id="npSell" value="10000" /></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label>Stok</label><input type="number" id="npStock" value="10" /></div>
-        <div class="field"><label>Garansi</label><input type="text" id="npWarranty" value="Full Garansi" /></div>
-      </div>
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <button class="btn" style="flex:1;" onclick="createNewProduct()">Simpan Produk</button>
-        <button class="btn-navy" onclick="closeAdminModal('newProdModal')">Batal</button>
-      </div>
+      <img id="proof-modal-img" src="" class="w-full max-h-[75vh] object-contain rounded-xl bg-slate-100" />
     </div>
   </div>
 
   <script>
     const cfg = window.POPIFY_CONFIG || {};
     const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-    let products = [], variants = [], orders = [], banners = [], vouchers = [], settings = {};
+    const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 
-    const formatRp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    let adminProducts = [];
 
-    async function checkSession() {
-      const { data } = await db.auth.getSession();
-      if (data.session) {
-        document.getElementById('loginScreen').style.display = 'none';
-        document.getElementById('adminApp').style.display = 'block';
-        loadAllAdminData();
-      }
+    async function checkAdminSession() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session?.user) showDashboard(session.user);
     }
 
-    async function doLogin() {
-      const email = document.getElementById('loginEmail').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) {
-        document.getElementById('loginErr').textContent = 'Login gagal: ' + error.message;
-        return;
-      }
-      checkSession();
+    async function adminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('adm-email').value.trim();
+      const password = document.getElementById('adm-pass').value;
+      const btn = document.getElementById('btn-adm-login');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      btn.textContent = 'Masuk Dashboard';
+      if (error) return alert('Login gagal: ' + error.message);
+      showDashboard(data.user);
     }
 
-    async function doLogout() {
+    async function adminLogout() {
       await db.auth.signOut();
       location.reload();
     }
 
-    async function loadAllAdminData() {
-      const [p, v, o, b, vc, s] = await Promise.all([
-        db.from('products').select('*').order('sort_order', { ascending: true }),
-        db.from('product_variants').select('*').order('sell_price', { ascending: true }),
-        db.from('orders').select('*').order('created_at', { ascending: false }),
-        db.from('banners').select('*').order('sort_order', { ascending: true }),
-        db.from('vouchers').select('*'),
-        db.from('store_settings').select('*').eq('id', 1).single()
-      ]);
-      products = p.data || [];
-      variants = v.data || [];
-      orders = o.data || [];
-      banners = b.data || [];
-      vouchers = vc.data || [];
-      settings = s.data || {};
-
-      renderStats();
-      renderAdminProducts();
-      renderAdminOrders();
-      renderAdminBanners();
-      renderAdminVouchers();
-      renderAdminSettings();
+    function showDashboard(user) {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+      document.getElementById('adm-user-email').textContent = user.email;
+      loadOrders();
+      loadPayments();
+      loadAdminProducts();
+      loadContentTab();
     }
 
-    function renderStats() {
-      const totalStock = variants.reduce((s, v) => s + (v.stock || 0), 0);
-      const avgMargin = variants.length
-        ? Math.round(variants.reduce((s, v) => s + (v.sell_price - v.cost_price), 0) / variants.length)
-        : 0;
-      document.getElementById('statsBar').innerHTML = `
-        <div class="stat-box"><span>Total Layanan</span><strong>${products.length} App</strong></div>
-        <div class="stat-box"><span>Total Variasi</span><strong>${variants.length} Paket</strong></div>
-        <div class="stat-box"><span>Total Stok Ready</span><strong>${totalStock} Akun</strong></div>
-        <div class="stat-box"><span>Rata-rata Profit</span><strong style="color:var(--green);">${formatRp(avgMargin)}</strong></div>
-      `;
-    }
-
-    function switchTab(name, el) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-      ['products', 'orders', 'banners', 'vouchers', 'settings'].forEach(t => {
-        document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+    function switchTab(tab) {
+      ['orders', 'payments', 'products', 'content'].forEach(t => {
+        document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).className = t === tab
+          ? 'adm-tab px-3.5 py-2 rounded-xl bg-blue-600 text-white shrink-0'
+          : 'adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0';
       });
     }
 
-    function renderAdminProducts() {
-      const q = document.getElementById('adminSearch').value.toLowerCase().trim();
-      const filtered = products.filter(p => !q || p.name.toLowerCase().includes(q) ||
-        variants.some(v => v.product_id === p.id && v.name.toLowerCase().includes(q)));
+    // 1. PESANAN MASUK
+    async function loadOrders() {
+      const { data } = await db.from('orders').select('*').order('created_at', { ascending: false }).limit(50);
+      const orders = data || [];
+      document.getElementById('stat-total-orders').textContent = orders.length;
+      document.getElementById('stat-pending-orders').textContent = orders.filter(o => o.status === 'Menunggu Verifikasi' || o.status === 'Menunggu Pembayaran').length;
+      const rev = orders.filter(o => o.status === 'Selesai / Lunas').reduce((s, o) => s + (o.total || 0), 0);
+      document.getElementById('stat-revenue').textContent = rp(rev);
 
-      document.getElementById('adminProductList').innerHTML = filtered.map(p => {
-        const pVars = variants.filter(v => v.product_id === p.id);
+      const box = document.getElementById('admin-orders-list');
+      if (!orders.length) {
+        box.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-xs text-slate-400">Belum ada pesanan masuk.</div>`;
+        return;
+      }
+
+      box.innerHTML = orders.map(o => {
+        const itemsHtml = (o.items || []).map(i => `• ${i.product_name} — ${i.variant_name} (${i.qty}x)`).join('<br/>');
+        const dateStr = new Date(o.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
         return `
-          <div class="panel">
-            <div class="prod-header">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
               <div>
-                <strong style="font-size:15px;color:var(--navy);">${p.name}</strong>
-                <span style="font-size:11px;background:#EFF6FF;color:var(--blue);padding:2px 7px;border-radius:6px;margin-left:6px;font-weight:700;">${p.category}</span>
+                <span class="font-extrabold text-slate-900 text-sm">${o.order_code}</span>
+                <span class="text-[11px] text-slate-400 ml-2">${dateStr}</span>
+                <div class="text-slate-600 font-semibold mt-0.5">Pembeli: ${o.customer_name || '-'}</div>
               </div>
-              <button class="btn btn-sm btn-navy" onclick="addVariantPrompt('${p.id}', '${p.name}')">+ Variasi</button>
+              <div class="text-right">
+                <div class="font-extrabold text-sm text-blue-600">${rp(o.total)}</div>
+                <div class="text-[10px] font-bold text-slate-500">via ${o.payment_method || '-'}</div>
+              </div>
             </div>
-            ${pVars.map(v => {
-              const profit = v.sell_price - v.cost_price;
-              return `
-                <div class="var-card">
-                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-                    <div>
-                      <div style="font-size:13px;font-weight:700;">${v.name}</div>
-                      <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">
-                        Modal: <strong>${formatRp(v.cost_price)}</strong> •
-                        Jual: <strong style="color:var(--blue);">${formatRp(v.sell_price)}</strong> •
-                        Laba: <strong style="color:var(--green);">+${formatRp(profit)}</strong>
-                      </div>
-                      <div style="font-size:11px;margin-top:3px;">Stok: <strong>${v.stock}</strong> | Garansi: ${v.warranty || '-'}</div>
-                    </div>
-                    <div style="display:flex;gap:5px;">
-                      <button class="btn btn-sm" onclick="openEditVar('${v.id}')">Edit</button>
-                      <button class="btn btn-sm btn-danger" onclick="deleteVar('${v.id}')">Hapus</button>
-                    </div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
+
+            <div class="bg-slate-50 p-2.5 rounded-xl text-slate-700 leading-relaxed">${itemsHtml}</div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+              ${o.proof_url ? `<button onclick="viewProof('${o.proof_url}')" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold text-center hover:bg-indigo-100">🖼️ Lihat Bukti Bayar</button>` : '<span class="text-slate-400 italic">Tanpa bukti foto</span>'}
+              <select id="status-${o.id}" class="px-3 py-2 rounded-xl border border-slate-200 font-bold bg-white">
+                <option value="Menunggu Verifikasi" ${o.status === 'Menunggu Verifikasi' ? 'selected' : ''}>⏳ Menunggu Verifikasi</option>
+                <option value="Diproses" ${o.status === 'Diproses' ? 'selected' : ''}>⚙️ Diproses</option>
+                <option value="Selesai / Lunas" ${o.status === 'Selesai / Lunas' ? 'selected' : ''}>✅ Selesai / Lunas</option>
+                <option value="Ditolak" ${o.status === 'Ditolak' ? 'selected' : ''}>❌ Ditolak</option>
+              </select>
+            </div>
+
+            <div class="flex gap-2">
+              <input type="text" id="note-${o.id}" value="${(o.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Kirim data akun / link aktivasi / catatan ke pembeli..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200" />
+              <button onclick="updateOrderStatus('${o.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shrink-0">Simpan</button>
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    function openEditVar(id) {
-      const v = variants.find(x => x.id === id);
-      if (!v) return;
-      document.getElementById('evId').value = v.id;
-      document.getElementById('evName').value = v.name;
-      document.getElementById('evDuration').value = v.duration || '';
-      document.getElementById('evType').value = v.account_type || '';
-      document.getElementById('evCost').value = v.cost_price;
-      document.getElementById('evSell').value = v.sell_price;
-      document.getElementById('evStock').value = v.stock;
-      document.getElementById('evSold').value = v.sold_count;
-      document.getElementById('evWarranty').value = v.warranty || '';
-      document.getElementById('evDesc').value = v.description || '';
-      document.getElementById('evTerms').value = v.terms || '';
-      document.getElementById('editVarModal').classList.add('open');
+    function viewProof(url) {
+      document.getElementById('proof-modal-img').src = url;
+      document.getElementById('proof-modal').classList.remove('hidden');
     }
 
-    async function saveVariantEdit() {
-      const id = document.getElementById('evId').value;
-      const payload = {
-        name: document.getElementById('evName').value,
-        duration: document.getElementById('evDuration').value,
-        account_type: document.getElementById('evType').value,
-        cost_price: Number(document.getElementById('evCost').value),
-        sell_price: Number(document.getElementById('evSell').value),
-        stock: Number(document.getElementById('evStock').value),
-        sold_count: Number(document.getElementById('evSold').value),
-        warranty: document.getElementById('evWarranty').value,
-        description: document.getElementById('evDesc').value,
-        terms: document.getElementById('evTerms').value
-      };
-      await db.from('product_variants').update(payload).eq('id', id);
-      closeAdminModal('editVarModal');
-      loadAllAdminData();
+    async function updateOrderStatus(orderId) {
+      const status = document.getElementById('status-' + orderId).value;
+      const admin_note = document.getElementById('note-' + orderId).value.trim();
+      const { error } = await db.from('orders').update({ status, admin_note }).eq('id', orderId);
+      if (error) return alert('Gagal update: ' + error.message);
+      alert('Status pesanan & catatan berhasil diperbarui!');
+      loadOrders();
     }
 
-    async function deleteVar(id) {
-      if (!confirm('Hapus variasi ini?')) return;
-      await db.from('product_variants').delete().eq('id', id);
-      loadAllAdminData();
-    }
-
-    async function addVariantPrompt(productId, productName) {
-      const name = prompt(`Nama variasi baru untuk ${productName}:`);
-      if (!name) return;
-      const cost = Number(prompt('Harga Modal (angka saja):', '5000') || 0);
-      const sell = Number(prompt('Harga Jual (angka saja):', '10000') || 0);
-      const stock = Number(prompt('Stok awal:', '10') || 0);
-      await db.from('product_variants').insert({
-        product_id: productId, name, duration: '1 Bulan', account_type: 'Akun Digital',
-        cost_price: cost, sell_price: sell, stock, warranty: 'Full Garansi'
-      });
-      loadAllAdminData();
-    }
-
-    function openNewProductModal() {
-      document.getElementById('newProdModal').classList.add('open');
-    }
-
-    async function createNewProduct() {
-      const name = document.getElementById('npName').value.trim();
-      if (!name) return alert('Nama layanan wajib diisi');
-      const { data: prod, error } = await db.from('products').insert({
-        name,
-        category: document.getElementById('npCat').value,
-        badge: document.getElementById('npBadge').value,
-        short_desc: document.getElementById('npShort').value,
-        sort_order: products.length + 1
-      }).select().single();
-
-      if (error) return alert(error.message);
-
-      await db.from('product_variants').insert({
-        product_id: prod.id,
-        name: document.getElementById('npVarName').value || (name + ' 1 Bulan'),
-        duration: '1 Bulan',
-        account_type: 'Akun Digital',
-        cost_price: Number(document.getElementById('npCost').value),
-        sell_price: Number(document.getElementById('npSell').value),
-        stock: Number(document.getElementById('npStock').value),
-        warranty: document.getElementById('npWarranty').value
-      });
-
-      closeAdminModal('newProdModal');
-      loadAllAdminData();
-    }
-
-    function closeAdminModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function renderAdminOrders() {
-      const el = document.getElementById('tab-orders');
-      if (!orders.length) {
-        el.innerHTML = `<div class="panel">Belum ada pesanan masuk dari halaman checkout.</div>`;
-        return;
-      }
-      el.innerHTML = orders.map(o => `
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>${o.order_code} — ${o.customer_name || 'Pelanggan'}</strong>
-            <strong style="color:var(--blue);">${formatRp(o.total)}</strong>
+    // 2. METODE PEMBAYARAN & UPLOAD QRIS
+    async function loadPayments() {
+      const { data } = await db.from('payment_methods').select('*').order('sort_order');
+      const list = data || [];
+      document.getElementById('admin-payments-list').innerHTML = list.map(pm => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm text-slate-900">${pm.name}</span>
+            <label class="flex items-center gap-1.5 font-bold text-slate-600">
+              <input type="checkbox" id="pm-act-${pm.id}" ${pm.is_active ? 'checked' : ''} /> Aktif
+            </label>
           </div>
-          <div style="font-size:11.5px;color:var(--muted);margin:4px 0;">Status: ${o.status}</div>
-          <div style="font-size:12.5px;margin-top:6px;">
-            ${(o.items || []).map(i => `• ${i.productName} (${i.variantName}) x${i.qty}`).join('<br>')}
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500">Nomor Rekening / E-Wallet</label>
+            <input type="text" id="pm-num-${pm.id}" value="${pm.account_number || ''}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 mt-0.5" />
           </div>
-        </div>
-      `).join('');
-    }
-
-    function renderAdminBanners() {
-      document.getElementById('tab-banners').innerHTML = banners.map(b => `
-        <div class="panel">
-          <div class="field"><label>Judul Banner</label><input type="text" id="bt-${b.id}" value="${b.title}" /></div>
-          <div class="field"><label>Subjudul</label><input type="text" id="bs-${b.id}" value="${b.subtitle || ''}" /></div>
-          <button class="btn btn-sm" onclick="saveBanner('${b.id}')">Simpan Banner</button>
-        </div>
-      `).join('');
-    }
-
-    async function saveBanner(id) {
-      await db.from('banners').update({
-        title: document.getElementById('bt-' + id).value,
-        subtitle: document.getElementById('bs-' + id).value
-      }).eq('id', id);
-      alert('Banner diperbarui!');
-    }
-
-    function renderAdminVouchers() {
-      document.getElementById('tab-vouchers').innerHTML = `
-        <div class="panel">
-          <button class="btn btn-sm" style="margin-bottom:12px;" onclick="addVoucher()">+ Tambah Voucher</button>
-          ${vouchers.map(v => `
-            <div class="var-card" style="display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <strong>${v.code}</strong> — Diskon ${v.discount_type === 'percent' ? v.discount_value + '%' : formatRp(v.discount_value)}
-                <div style="font-size:11px;color:var(--muted);">Min. belanja ${formatRp(v.min_purchase)}</div>
-              </div>
-              <button class="btn btn-sm btn-danger" onclick="delVoucher('${v.id}')">Hapus</button>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500">Atas Nama</label>
+            <input type="text" id="pm-holder-${pm.id}" value="${pm.account_name || ''}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 mt-0.5" />
+          </div>
+          ${pm.type === 'QRIS' ? `
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
+              <div class="font-bold text-[11px] text-blue-700">Gambar QRIS Toko:</div>
+              ${pm.qris_url ? `<img src="${pm.qris_url}" class="w-32 h-32 object-contain rounded-lg bg-white p-1 border" />` : '<div class="text-[10px] text-slate-400">Belum ada gambar QRIS di-upload</div>'}
+              <input type="file" id="qris-file-${pm.id}" accept="image/*" class="w-full text-[11px]" />
             </div>
-          `).join('')}
+          ` : ''}
+          <button onclick="savePaymentMethod('${pm.id}', '${pm.type}')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-extrabold">Simpan ${pm.name}</button>
         </div>
-      `;
+      `).join('');
     }
 
-    async function addVoucher() {
-      const code = prompt('Kode Voucher (cth: HEMAT10):');
-      if (!code) return;
-      const val = Number(prompt('Nominal potongan (Rp):', '5000') || 0);
-      const min = Number(prompt('Minimal belanja (Rp):', '20000') || 0);
-      await db.from('vouchers').insert({ code: code.toUpperCase(), discount_type: 'nominal', discount_value: val, min_purchase: min });
-      loadAllAdminData();
+    async function savePaymentMethod(id, type) {
+      const payload = {
+        account_number: document.getElementById('pm-num-' + id).value.trim(),
+        account_name: document.getElementById('pm-holder-' + id).value.trim(),
+        is_active: document.getElementById('pm-act-' + id).checked
+      };
+
+      if (type === 'QRIS') {
+        const fInput = document.getElementById('qris-file-' + id);
+        if (fInput && fInput.files.length) {
+          const file = fInput.files[0];
+          const fileName = `qris_${Date.now()}.${file.name.split('.').pop()}`;
+          const { error: upErr } = await db.storage.from('payment-proofs').upload(fileName, file);
+          if (upErr) return alert('Gagal upload QRIS: ' + upErr.message);
+          const { data: pub } = db.storage.from('payment-proofs').getPublicUrl(fileName);
+          payload.qris_url = pub.publicUrl;
+        }
+      }
+
+      const { error } = await db.from('payment_methods').update(payload).eq('id', id);
+      if (error) return alert('Gagal simpan: ' + error.message);
+      alert('Metode pembayaran berhasil disimpan!');
+      loadPayments();
     }
 
-    async function delVoucher(id) {
-      await db.from('vouchers').delete().eq('id', id);
-      loadAllAdminData();
+    // 3. PRODUK & STOK
+    async function loadAdminProducts() {
+      const { data } = await db.from('products').select('*, product_variants(*)').order('sort_order');
+      adminProducts = data || [];
+      renderAdminProducts();
     }
 
-    function renderAdminSettings() {
-      document.getElementById('tab-settings').innerHTML = `
-        <div class="panel">
-          <div class="field"><label>Nomor WhatsApp Admin (diawali 62)</label><input type="text" id="setWa" value="${settings.whatsapp_number || '6283185599953'}" /></div>
-          <div class="field"><label>Teks Pengumuman Atas</label><input type="text" id="setAnn" value="${settings.announcement || ''}" /></div>
-          <button class="btn" onclick="saveSettings()">Simpan Pengaturan</button>
+    function renderAdminProducts() {
+      const q = document.getElementById('adm-prod-search').value.toLowerCase().trim();
+      const filtered = adminProducts.filter(p => !q || p.name.toLowerCase().includes(q));
+      document.getElementById('admin-products-list').innerHTML = filtered.map(p => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-sm text-slate-900">${p.name}</span>
+            <span class="text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded">${p.category}</span>
+          </div>
+          <div class="space-y-2">
+            ${(p.product_variants || []).map(v => `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 grid grid-cols-12 gap-2 items-center">
+                <div class="col-span-12 sm:col-span-4 font-bold text-slate-800">${v.name}</div>
+                <div class="col-span-4 sm:col-span-2">
+                  <label class="text-[9px] text-slate-400 block">Modal</label>
+                  <input type="number" id="vc-${v.id}" value="${v.cost_price}" class="w-full px-2 py-1 rounded-lg border bg-white" />
+                </div>
+                <div class="col-span-4 sm:col-span-2">
+                  <label class="text-[9px] text-slate-400 block">Jual</label>
+                  <input type="number" id="vs-${v.id}" value="${v.sell_price}" class="w-full px-2 py-1 rounded-lg border bg-white font-bold text-blue-600" />
+                </div>
+                <div class="col-span-4 sm:col-span-2">
+                  <label class="text-[9px] text-slate-400 block">Stok</label>
+                  <input type="number" id="vk-${v.id}" value="${v.stock}" class="w-full px-2 py-1 rounded-lg border bg-white font-bold" />
+                </div>
+                <div class="col-span-12 sm:col-span-2 text-right">
+                  <button onclick="saveVariant('${v.id}')" class="w-full py-1.5 px-2 rounded-lg bg-slate-900 text-white font-bold text-[11px]">Simpan</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
         </div>
-      `;
+      `).join('');
     }
 
-    async function saveSettings() {
-      await db.from('store_settings').update({
-        whatsapp_number: document.getElementById('setWa').value,
-        announcement: document.getElementById('setAnn').value
-      }).eq('id', 1);
-      alert('Pengaturan toko disimpan!');
+    async function saveVariant(vid) {
+      const payload = {
+        cost_price: Number(document.getElementById('vc-' + vid).value || 0),
+        sell_price: Number(document.getElementById('vs-' + vid).value || 0),
+        stock: Number(document.getElementById('vk-' + vid).value || 0)
+      };
+      const { error } = await db.from('product_variants').update(payload).eq('id', vid);
+      if (error) return alert('Gagal simpan: ' + error.message);
+      alert('Variasi berhasil diupdate!');
     }
 
-    checkSession();
+    // 4. KONTEN TOKO, FAQ & ULASAN
+    async function loadContentTab() {
+      const [setRes, faqRes, revRes] = await Promise.all([
+        db.from('store_settings').select('*').eq('id', 1).single(),
+        db.from('faqs').select('*').order('sort_order'),
+        db.from('reviews').select('*').order('created_at', { ascending: false })
+      ]);
+
+      if (setRes.data) {
+        document.getElementById('set-wa').value = setRes.data.whatsapp_number || '';
+        document.getElementById('set-hours').value = setRes.data.operational_hours || '';
+        document.getElementById('set-announce').value = setRes.data.announcement || '';
+      }
+
+      document.getElementById('admin-faq-list').innerHTML = (faqRes.data || []).map(f => `
+        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border">
+          <div>
+            <span class="text-[10px] font-extrabold text-blue-600">[${f.category}]</span>
+            <div class="font-bold text-slate-900">${f.question}</div>
+            <div class="text-slate-500 mt-0.5">${f.answer}</div>
+          </div>
+          <button onclick="deleteFaq('${f.id}')" class="text-rose-600 font-bold px-2">Hapus</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admin-reviews-list').innerHTML = (revRes.data || []).map(r => `
+        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border">
+          <div>
+            <div class="font-bold text-slate-900">${r.customer_name} <span class="text-slate-400 font-normal">(${r.role_label})</span></div>
+            <div class="text-slate-600 mt-0.5">"${r.comment}"</div>
+          </div>
+          <button onclick="deleteReview('${r.id}')" class="text-rose-600 font-bold px-2">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    async function saveStoreSettings() {
+      const payload = {
+        whatsapp_number: document.getElementById('set-wa').value.trim(),
+        operational_hours: document.getElementById('set-hours').value.trim(),
+        announcement: document.getElementById('set-announce').value.trim()
+      };
+      const { error } = await db.from('store_settings').update(payload).eq('id', 1);
+      if (error) return alert(error.message);
+      alert('Pengaturan toko tersimpan!');
+    }
+
+    async function addFaq() {
+      const category = document.getElementById('new-faq-cat').value;
+      const question = document.getElementById('new-faq-q').value.trim();
+      const answer = document.getElementById('new-faq-a').value.trim();
+      if (!question || !answer) return alert('Isi pertanyaan & jawaban FAQ.');
+      const { error } = await db.from('faqs').insert({ category, question, answer });
+      if (error) return alert(error.message);
+      document.getElementById('new-faq-q').value = '';
+      document.getElementById('new-faq-a').value = '';
+      loadContentTab();
+    }
+
+    async function deleteFaq(id) {
+      await db.from('faqs').delete().eq('id', id);
+      loadContentTab();
+    }
+
+    async function deleteReview(id) {
+      await db.from('reviews').delete().eq('id', id);
+      loadContentTab();
+    }
+
+    checkAdminSession();
   </script>
 </body>
 </html>
