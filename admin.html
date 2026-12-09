@@ -403,49 +403,6 @@
       navigator.clipboard.writeText(txt);
       alert("Teks detail akun " + o.order_code + " berhasil disalin!");
     }
-    function downloadVoucherCard(code, discText, labelText) {
-      const c = document.createElement("canvas");
-      c.width = 900;
-      c.height = 460;
-      const ctx = c.getContext("2d");
-
-      const grad = ctx.createLinearGradient(0, 0, 900, 460);
-      grad.addColorStop(0, "#0f172a");
-      grad.addColorStop(1, "#1d4ed8");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 900, 460);
-
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 4;
-      ctx.setLineDash([12, 10]);
-      ctx.strokeRect(26, 26, 848, 408);
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = "#93c5fd";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText("POPIFY.ID • VOUCHER PROMO", 64, 88);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 54px sans-serif";
-      ctx.fillText(discText || "POTONGAN SPESIAL", 64, 175);
-
-      ctx.fillStyle = "#fde047";
-      ctx.font = "bold 42px monospace";
-      ctx.fillText("KODE: " + (code || "POPIFY"), 64, 255);
-
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "26px sans-serif";
-      ctx.fillText((labelText || "Gunakan saat checkout di POPIFY.ID").slice(0, 58), 64, 325);
-
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "20px sans-serif";
-      ctx.fillText("popify-store.vercel.app", 64, 388);
-
-      const a = document.createElement("a");
-      a.href = c.toDataURL("image/png");
-      a.download = "voucher-" + (code || "popify") + ".png";
-      a.click();
-    }
     
     function backupStoreJson() {
       const payload = {
@@ -540,26 +497,123 @@
     }
     async function deleteVariant(vid) { if (confirm('Hapus variasi?')) { await db.from('product_variants').delete().eq('id', vid); loadAdminProducts(); } }
     function generateRandomVoucherCode() { document.getElementById('v-code').value = 'POPIFY-' + Math.random().toString(36).substring(2, 7).toUpperCase(); }
+    function buildVoucherCardCanvas(code, discText, labelText) {
+      const c = document.createElement("canvas");
+      c.width = 900;
+      c.height = 460;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 900, 460);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(1, "#1d4ed8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 460);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 10]);
+      ctx.strokeRect(26, 26, 848, 408);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#93c5fd";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("POPIFY.ID • VOUCHER PROMO", 64, 88);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 54px sans-serif";
+      ctx.fillText(discText || "POTONGAN SPESIAL", 64, 175);
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 42px monospace";
+      ctx.fillText("KODE: " + (code || "POPIFY"), 64, 255);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "26px sans-serif";
+      ctx.fillText((labelText || "Gunakan saat checkout di POPIFY.ID").slice(0, 58), 64, 325);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "20px sans-serif";
+      ctx.fillText("popify-store.vercel.app", 64, 388);
+      return c;
+    }
+    async function shareVoucherCard(code, discText, labelText) {
+      const shareText = `Pakai kode voucher ${code} (${discText}) di POPIFY.ID (${labelText}) — popify-store.vercel.app`;
+      try {
+        const c = buildVoucherCardCanvas(code, discText, labelText);
+        const blob = await new Promise(res => c.toBlob(res, "image/png"));
+        const file = blob ? new File([blob], `voucher-${(code || "popify").toLowerCase()}.png`, { type: "image/png" }) : null;
+        if (navigator.share && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: `Voucher ${code} - POPIFY.ID`, text: shareText, files: [file] });
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({ title: `Voucher ${code} - POPIFY.ID`, text: shareText });
+          return;
+        }
+      } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try { await navigator.clipboard.writeText(shareText); } catch (e) {}
+      }
+      alert("Info voucher siap dibagikan:\n" + shareText);
+    }
     async function loadVouchersAndBanners() {
-      const [vRes, bRes] = await Promise.all([db.from('vouchers').select('*').order('created_at', { ascending: false }), db.from('banners').select('*').order('sort_order')]);
-      document.getElementById('admin-vouchers-list').innerHTML = (vRes.data || []).map(v => `
-        <div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center">
-          <div><div class="font-extrabold text-blue-700">${v.code}</div><div class="text-[10px]">Diskon: ${v.discount_type === 'percent' ? v.discount_value + '%' : rp(v.discount_value)}</div></div>
-          <button onclick="deleteVoucher('${v.id}')" class="px-2 py-1 bg-rose-100 text-rose-700 rounded font-bold">Hapus</button>
-        </div>
-      `).join('');
-      document.getElementById('admin-banners-list').innerHTML = (bRes.data || []).map(b => `
-        <div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center">
-          <div class="font-bold">${b.title}</div>
-          <button onclick="deleteBanner('${b.id}')" class="text-rose-600 font-bold">Hapus</button>
-        </div>
-      `).join('');
+      const vListEl = document.getElementById('admin-vouchers-list');
+      const bListEl = document.getElementById('admin-banners-list');
+      const [vRes, bRes] = await Promise.all([
+        db.from('vouchers').select('*').order('created_at', { ascending: false }),
+        db.from('banners').select('*').order('sort_order')
+      ]);
+      if (vRes.error) {
+        vListEl.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold">Gagal memuat voucher: ${vRes.error.message}</div>`;
+      } else if (!vRes.data || !vRes.data.length) {
+        vListEl.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-slate-50 border text-slate-500">Belum ada kode voucher tersimpan. Buat voucher baru di atas.</div>`;
+      } else {
+        vListEl.innerHTML = vRes.data.map(v => {
+          const discLabel = v.discount_type === 'percent' ? `Diskon ${v.discount_value}%` : `Potongan ${rp(v.discount_value)}`;
+          const minLabel = v.min_purchase ? `Min. belanja ${rp(v.min_purchase)}` : 'Tanpa min. belanja';
+          const encCode = encodeURIComponent(v.code || '');
+          const encDisc = encodeURIComponent(discLabel);
+          const encMin = encodeURIComponent(minLabel);
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 border flex flex-col justify-between gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="font-extrabold text-sm text-blue-700 tracking-wide">${v.code}</div>
+                  <div class="text-[11px] font-bold text-slate-700">${discLabel}</div>
+                  <div class="text-[10px] text-slate-500">${minLabel}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${v.is_active !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${v.is_active !== false ? 'Aktif' : 'Nonaktif'}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200/70">
+                <button type="button" onclick="downloadVoucherCard(decodeURIComponent('${encCode}'), decodeURIComponent('${encDisc}'), decodeURIComponent('${encMin}'))" class="px-2.5 py-1 bg-blue-600 text-white rounded-lg font-bold text-[11px]">⬇ Unduh Kartu</button>
+                <button type="button" onclick="shareVoucherCard(decodeURIComponent('${encCode}'), decodeURIComponent('${encDisc}'), decodeURIComponent('${encMin}'))" class="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg font-bold text-[11px]">📤 Bagikan</button>
+                <button type="button" onclick="deleteVoucher('${v.id}')" class="ml-auto px-2 py-1 bg-rose-100 text-rose-700 rounded-lg font-bold text-[11px]">Hapus</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      if (bRes.error) {
+        bListEl.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-semibold">Gagal memuat banner: ${bRes.error.message}</div>`;
+      } else {
+        bListEl.innerHTML = (bRes.data || []).map(b => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center">
+            <div class="font-bold">${b.title}</div>
+            <button type="button" onclick="deleteBanner('${b.id}')" class="text-rose-600 font-bold">Hapus</button>
+          </div>
+        `).join('');
+      }
     }
     async function createVoucher() {
       const code = document.getElementById('v-code').value.trim().toUpperCase(), discount_value = Number(document.getElementById('v-val').value || 0);
       if (!code || !discount_value) return alert('Isi kode & diskon.');
-      await db.from('vouchers').insert({ code, discount_type: document.getElementById('v-type').value, discount_value, min_purchase: Number(document.getElementById('v-min').value || 0), is_active: true });
-      document.getElementById('v-code').value = ''; alert('Voucher aktif!'); loadVouchersAndBanners();
+      const { error } = await db.from('vouchers').insert({ code, discount_type: document.getElementById('v-type').value, discount_value, min_purchase: Number(document.getElementById('v-min').value || 0), is_active: true });
+      if (error) return alert('Gagal menyimpan voucher: ' + error.message);
+      document.getElementById('v-code').value = '';
+      document.getElementById('v-val').value = '';
+      document.getElementById('v-min').value = '';
+      alert('Voucher aktif!');
+      loadVouchersAndBanners();
     }
     async function deleteVoucher(id) { await db.from('vouchers').delete().eq('id', id); loadVouchersAndBanners(); }
     async function createBanner() {
