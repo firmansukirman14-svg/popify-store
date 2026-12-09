@@ -236,16 +236,18 @@
               <option value="Ditolak" ${o.status === 'Ditolak' ? 'selected' : ''}>❌ Ditolak</option>
             </select>
           </div>
-          <div class="flex gap-2">
-            <input type="text" id="note-${o.id}" value="${(o.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Kirim data akun / catatan ke pembeli..." class="flex-1 px-3 py-2 rounded-xl border" />
-            <button type="button" onclick="copySendTarget('${o.id}')" class="px-2.5 py-2 rounded-xl bg-amber-50 text-amber-700 font-extrabold shrink-0">📩 Tujuan</button>
-            <button type="button" onclick="copyAccountTemplate('${o.id}')" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 font-extrabold shrink-0">📋 Salin</button>
-            <div class="flex gap-1 shrink-0 text-[10px] font-bold">
-              <button type="button" onclick="applyAccountPreset('${o.id}', 'private')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Private</button>
-              <button type="button" onclick="applyAccountPreset('${o.id}', 'sharing')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Sharing</button>
-              <button type="button" onclick="applyAccountPreset('${o.id}', 'invite')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Invite</button>
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="note-${o.id}" value="${(o.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Kirim data akun / catatan ke pembeli..." class="w-full sm:flex-1 px-3 py-2 rounded-xl border bg-white" />
+              <button type="button" onclick="copySendTarget('${o.id}')" class="px-2.5 py-2 rounded-xl bg-amber-50 text-amber-700 font-extrabold shrink-0">📩 Tujuan</button>
+              <button type="button" onclick="copyAccountTemplate('${o.id}')" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 font-extrabold shrink-0">📋 Salin</button>
+              <button type="button" onclick="updateOrderStatus('${o.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shrink-0">💾 Simpan</button>
             </div>
-            <button onclick="updateOrderStatus('${o.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">Simpan</button>
+            <div class="flex gap-1 text-[10px] font-bold">
+              <button type="button" onclick="applyAccountPreset('${o.id}', 'private')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Private</button>
+              <button type="button" onclick="applyAccountPreset('${o.id}', 'sharing')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Sharing</button>
+              <button type="button" onclick="applyAccountPreset('${o.id}', 'invite')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Invite</button>
+            </div>
           </div>
         </div>
       `).join('');
@@ -361,7 +363,8 @@
         for (const item of (orderObj.items || [])) if (item.variant_id) await db.rpc('decrement_variant_stock', { p_variant_id: item.variant_id, p_qty: item.qty || 1 });
         deductFlag = true;
       }
-      await db.from('orders').update({ status, admin_note, stock_deducted: deductFlag }).eq('id', orderId);
+      const { error } = await db.from('orders').update({ status, admin_note, stock_deducted: deductFlag }).eq('id', orderId);
+      if (error) return alert('Gagal update pesanan: ' + error.message);
       alert('Pesanan diupdate!'); await loadAdminProducts(); await loadOrders();
     }
     async function loadAdminProducts() {
