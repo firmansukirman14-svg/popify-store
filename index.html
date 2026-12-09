@@ -1921,5 +1921,22 @@ Mohon dicek ya Min, terima kasih!`
         </div>
       </div>
     </section>
+
+<script>
+window.addEventListener("error", function(e) {
+  var g = document.getElementById("product-grid");
+  if (g && g.innerHTML.includes("skeleton")) {
+    g.innerHTML = "<div class="col-span-full p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">JS Error: " + (e.message || "unknown") + " (baris " + (e.lineno || "?") + ")</div>";
+  }
+});
+window.addEventListener("unhandledrejection", function(e) {
+  var g = document.getElementById("product-grid");
+  if (g && g.innerHTML.includes("skeleton")) {
+    var msg = (e.reason && (e.reason.message || String(e.reason))) || "promise error";
+    g.innerHTML = "<div class="col-span-full p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Async Error: " + msg + "</div>";
+  }
+});
+</script>
+
 </body>
 </html>
