@@ -54,6 +54,7 @@
           <h2 class="font-extrabold text-base">Pesanan & Profit</h2>
           <div class="flex gap-2">
             <button onclick="exportOrdersCsv()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">📥 CSV</button>
+            <button onclick="backupStoreJson()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">💾 Backup JSON</button>
             <button onclick="loadOrders()" class="px-3 py-2 rounded-xl bg-white border text-xs font-bold">↻ Refresh</button>
           </div>
         </div>
@@ -267,12 +268,36 @@
       navigator.clipboard.writeText(txt);
       alert("Teks detail akun " + o.order_code + " berhasil disalin!");
     }
+    function backupStoreJson() {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        products: adminProducts,
+        orders: cachedOrders
+      };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      a.download = "popify-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+    }
     function exportOrdersCsv() {
       const rows = [['Kode', 'Pembeli', 'Metode', 'Total', 'Status'], ...cachedOrders.map(o => [o.order_code, `"${o.customer_name || ''}"`, o.payment_method, o.total, o.status])];
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }));
       a.download = 'Laporan_POPIFY.csv'; a.click();
     }
+    async function notifyOrderStatusTelegram(orderObj, newStatus, noteText) {
+      try {
+        const { data: st } = await db.from("store_settings").select("telegram_bot_token, telegram_chat_id").eq("id", 1).single();
+        if (!st || !st.telegram_bot_token || !st.telegram_chat_id) return;
+        const msg = `🔔 *Update Status POPIFY.ID*\n• Kode: *${orderObj.order_code}*\n• Pembeli: ${orderObj.customer_name || "-"}\n• Status: *${newStatus}*\n• Catatan: ${noteText || "-"}`;
+        await fetch(`https://api.telegram.org/bot${st.telegram_bot_token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: st.telegram_chat_id, text: msg, parse_mode: "Markdown" })
+        });
+      } catch (_) {}
+    }
+    
     async function updateOrderStatus(orderId) {
       const status = document.getElementById('status-' + orderId).value;
       const admin_note = document.getElementById('note-' + orderId).value.trim();
