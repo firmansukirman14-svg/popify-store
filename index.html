@@ -666,7 +666,12 @@
 
   <script>
     const cfg = window.POPIFY_CONFIG || {};
-    const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+    let db = null;
+    try {
+      if (window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
+        db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      }
+    } catch (e) { console.error("Supabase init error:", e); }
 
     const APP_LOGOS = {
       'netflix': 'https://cdn.simpleicons.org/netflix/E50914',
@@ -786,7 +791,13 @@
       startFlashTimer();
       startSocialProofLoop();
 
-      const { data: { session } } = await db.auth.getSession();
+      let session = null;
+      try {
+        if (db && db.auth && typeof db.auth.getSession === "function") {
+          const res = await db.auth.getSession();
+          session = res && res.data ? res.data.session : null;
+        }
+      } catch (e) { console.error("getSession error:", e); }
       if (session?.user) setLoggedInUser(session.user);
 
       db.auth.onAuthStateChange((_event, session) => {
