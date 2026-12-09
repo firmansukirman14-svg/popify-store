@@ -566,6 +566,10 @@
         <div class="text-center text-[11px] text-slate-400 py-4">Memuat percakapan...</div>
       </div>
 
+      <div id="chat-action-strip" class="px-3 py-1.5 bg-blue-50/70 border-t border-blue-100 flex items-center justify-between gap-2 text-[10px] shrink-0">
+        <button type="button" onclick="closeLiveChatModal();openOrdersModal();" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 font-extrabold">📦 Cek Pesanan Saya</button>
+        <button type="button" id="chat-agent-btn" onclick="requestLiveAgentEscalation()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-extrabold">🙋 Chat dengan Admin</button>
+      </div>
       <form onsubmit="submitLiveChatMessage(event)" class="p-2.5 bg-white border-t border-slate-200/80 flex items-center gap-2 shrink-0">
         <input type="text" id="chat-message-input" placeholder="Tulis pesan ke admin..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs focus:outline-none focus:bg-white focus:border-blue-500" />
         <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shrink-0">Kirim</button>
@@ -1669,6 +1673,71 @@ Mohon dicek ya Min, terima kasih!`
         }
       } catch (_) {}
       renderChatBubbles(localRows);
+      setTimeout(() => runAutoResponder(clean, tid, localKey), 350);
+    }
+
+    function runAutoResponder(userText, tid, localKey) {
+      const q = String(userText || "").toLowerCase();
+      let reply = null;
+      let actionType = null;
+
+      if (q.includes("pesanan") || q.includes("order") || q.includes("status") || q.includes("lacak") || q.includes("akun") || q.includes("kirim")) {
+        reply = "Untuk cek status pesanan atau detail akun yang sudah dikirim, kamu bisa buka menu Pesanan Saya lalu cari pakai Kode Order kamu (contoh: POPIFY-XXXX). Kalau belum ketemu atau butuh bantuan lanjutan, klik tombol Chat dengan Admin di bawah ya.";
+        actionType = "orders";
+      } else if (q.includes("bayar") || q.includes("bukti") || q.includes("qris") || q.includes("transfer") || q.includes("voucher")) {
+        reply = "Pastikan kamu sudah memilih metode pembayaran, mengunggah bukti transfer saat checkout, dan menyimpan Kode Order. Jika sudah bayar tapi status belum berubah, klik Chat dengan Admin agar segera dicek.";
+        actionType = "agent";
+      } else if (q.includes("garansi") || q.includes("stok") || q.includes("promo") || q.includes("harga")) {
+        reply = "Detail paket, durasi, dan garansi tersedia pada tiap kartu produk di katalog POPIFY.ID. Jika ingin memastikan stok tertentu atau kendala akun, klik Chat dengan Admin ya.";
+        actionType = "agent";
+      }
+
+      if (!reply) return;
+
+      const botMsg = {
+        thread_id: tid,
+        sender: "admin",
+        message: reply + (actionType === "orders" ? " [Gunakan tombol Cek Pesanan Saya di atas]" : " [Klik Chat dengan Admin jika belum selesai]"),
+        created_at: new Date().toISOString()
+      };
+      const rows = JSON.parse(localStorage.getItem(localKey) || "[]");
+      rows.push(botMsg);
+      localStorage.setItem(localKey, JSON.stringify(rows.slice(-60)));
+      renderChatBubbles(rows);
+    }
+
+    function requestLiveAgentEscalation() {
+      const tid = getChatThreadId();
+      const localKey = "popify_chat_" + tid;
+      const wa = (typeof storeSettings !== "undefined" && storeSettings?.whatsapp_number) ? storeSettings.whatsapp_number : "6283185599953";
+      const rows = JSON.parse(localStorage.getItem(localKey) || "[]");
+      rows.push({
+        thread_id: tid,
+        sender: "customer",
+        message: "Saya ingin terhubung langsung dengan Admin / Live Agent.",
+        created_at: new Date().toISOString()
+      });
+      rows.push({
+        thread_id: tid,
+        sender: "admin",
+        message: "Permintaan Live Agent tercatat! Silakan tulis detail kendala atau kode order kamu di kolom pesan di bawah, atau klik tombol WA jika ingin chat langsung ke WhatsApp admin.",
+        created_at: new Date().toISOString()
+      });
+      localStorage.setItem(localKey, JSON.stringify(rows.slice(-60)));
+      renderChatBubbles(rows);
+      try {
+        if (typeof db !== "undefined" && db?.from) {
+          db.from("chat_messages").insert([{ thread_id: tid, sender: "customer", message: "[Request Live Agent] Butuh bantuan admin langsung." }]);
+        }
+      } catch (_) {}
+      const box = document.getElementById("chat-messages-box");
+      if (box) {
+        const waBtn = document.createElement("div");
+        waBtn.className = "pt-1";
+        waBtn.innerHTML = `<a href="https://wa.me/${wa}?text=${encodeURIComponent("Halo Admin POPIFY.ID, saya butuh bantuan lanjutan dari Live Chat web.")}" target="_blank" class="block text-center py-2 px-3 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px]">💬 Buka WhatsApp Admin (${wa})</a>`;
+        box.appendChild(waBtn);
+        box.scrollTop = box.scrollHeight;
+      }
     }
 
     async function sendChatText(text) {
