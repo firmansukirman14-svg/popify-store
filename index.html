@@ -809,10 +809,11 @@
       storeSettings = setRes.data || {};
 
       if (storeSettings.announcement) {
-        document.getElementById('top-announcement').textContent = '⚡ ' + storeSettings.announcement;
+        const annEl = document.getElementById('top-announcement');
+        if (annEl) annEl.textContent = '⚡ ' + storeSettings.announcement;
       }
       const wa = storeSettings.whatsapp_number || '6283185599953';
-      document.getElementById('help-wa-link').href = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin POPIFY.ID, saya butuh bantuan.')}`;
+      const helpWaEl = document.getElementById('help-wa-link'); if (helpWaEl) helpWaEl.href = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin POPIFY.ID, saya butuh bantuan.')}`;
 
       renderBanners(banRes.data || []);
       renderBestSellers();
