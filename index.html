@@ -1617,12 +1617,26 @@ Mohon dicek ya Min, terima kasih!`
 
         function closeBantuanChoicesModal() { closeModalEl("bantuan-choices-modal"); }
     function openBantuanChoicesModal() {
-      document.querySelectorAll(".modal-backdrop").forEach(el => {
-        if (el.id && el.id !== "bantuan-choices-modal") {
-          el.classList.add("hidden");
-          el.classList.remove("flex");
+      document.querySelectorAll("div.fixed").forEach(el => {
+        if (el.id !== "bantuan-choices-modal" && !el.closest("#bantuan-choices-modal") && !el.closest("nav")) {
+          const txt = (el.innerText || "").toLowerCase();
+          if (txt.includes("bantuan") || txt.includes("layanan") || txt.includes("08.00") || txt.includes("senin")) {
+            el.style.display = "none";
+            el.classList.add("hidden");
+          }
         }
       });
+      setTimeout(() => {
+        document.querySelectorAll("div.fixed").forEach(el => {
+          if (el.id !== "bantuan-choices-modal" && !el.closest("#bantuan-choices-modal") && !el.closest("nav")) {
+            const txt = (el.innerText || "").toLowerCase();
+            if (txt.includes("bantuan") || txt.includes("layanan") || txt.includes("08.00") || txt.includes("senin")) {
+              el.style.display = "none";
+              el.classList.add("hidden");
+            }
+          }
+        });
+      }, 60);
       const waEl = document.getElementById("bantuan-wa-link");
       if (waEl && typeof storeSettings !== "undefined" && storeSettings?.whatsapp_number) {
         waEl.href = `https://wa.me/${storeSettings.whatsapp_number}?text=${encodeURIComponent("Halo Admin POPIFY.ID, saya butuh bantuan.")}`;
