@@ -237,10 +237,25 @@
           <div class="flex gap-2">
             <input type="text" id="note-${o.id}" value="${(o.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Kirim data akun / catatan ke pembeli..." class="flex-1 px-3 py-2 rounded-xl border" />
             <button type="button" onclick="copyAccountTemplate('${o.id}')" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 font-extrabold shrink-0">📋 Salin</button>
+            <div class="flex gap-1 shrink-0 text-[10px] font-bold">
+              <button type="button" onclick="applyAccountPreset('${o.id}', 'private')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Private</button>
+              <button type="button" onclick="applyAccountPreset('${o.id}', 'sharing')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Sharing</button>
+              <button type="button" onclick="applyAccountPreset('${o.id}', 'invite')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Invite</button>
+            </div>
             <button onclick="updateOrderStatus('${o.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">Simpan</button>
           </div>
         </div>
       `).join('');
+    }
+    function applyAccountPreset(orderId, mode) {
+      const inp = document.getElementById("note-" + orderId);
+      if (!inp) return;
+      const presets = {
+        private: "Email: ... | Pass: ... | Akun Private (bebas pakai, dilarang ganti data utama)",
+        sharing: "Email: ... | Pass: ... | Profil: ... | PIN: ... | Sharing (ikuti aturan profil & dilarang ganti pass)",
+        invite: "Invite dikirim ke email pembeli | Silakan cek kotak masuk/spam lalu terima undangan"
+      };
+      inp.value = presets[mode] || inp.value;
     }
     function copyAccountTemplate(orderId) {
       const o = cachedOrders.find(x => x.id === orderId);
