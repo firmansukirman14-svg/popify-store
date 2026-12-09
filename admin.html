@@ -68,6 +68,7 @@
           <button onclick="setOrderFilter('Menunggu Verifikasi')" data-of="Menunggu Verifikasi" class="of-btn px-3 py-1.5 rounded-xl bg-white border text-slate-600 shrink-0">⏳ Perlu Cek</button>
           <button onclick="setOrderFilter('Diproses')" data-of="Diproses" class="of-btn px-3 py-1.5 rounded-xl bg-white border text-slate-600 shrink-0">⚙️ Diproses</button>
           <button onclick="setOrderFilter('Selesai / Lunas')" data-of="Selesai / Lunas" class="of-btn px-3 py-1.5 rounded-xl bg-white border text-slate-600 shrink-0">✅ Selesai</button>
+          <button onclick="setOrderFilter('Ditolak')" data-of="Ditolak" class="of-btn px-3 py-1.5 rounded-xl bg-white border text-slate-600 shrink-0">❌ Ditolak</button>
         </div>
         <div id="admin-orders-list" class="space-y-3"></div>
       </section>
@@ -217,7 +218,7 @@
       renderOrdersList();
     }
     function renderOrdersList() {
-      const list = currentOrderFilter === 'ALL' ? cachedOrders : cachedOrders.filter(o => o.status === currentOrderFilter);
+      const list = currentOrderFilter === 'ALL' ? cachedOrders.filter(o => o.status !== 'Ditolak' && o.status !== 'Selesai / Lunas') : cachedOrders.filter(o => o.status === currentOrderFilter);
       document.getElementById('admin-orders-list').innerHTML = !list.length ? '<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400">Kosong.</div>' : list.map(o => `
         <div class="bg-white rounded-2xl p-4 border space-y-2.5 text-xs">
           <div class="flex justify-between items-start border-b pb-2">
