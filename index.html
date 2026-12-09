@@ -1,1930 +1,488 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>POPIFY.ID — Layanan Digital & Aplikasi Premium Terpercaya</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POPIFY.ID — Katalog Akun & Aplikasi Premium</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #F8FAFC;
-      color: #0F172A;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .glass-nav {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05); }
-
-    /* ANIMASI POP-UP MODAL HALUS (SPRING / SMOOTH TRANSITION) */
-    .modal-backdrop {
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.28s ease, visibility 0.28s ease;
-    }
-    .modal-backdrop.is-open {
-      opacity: 1;
-      visibility: visible;
-    }
-    .modal-panel {
-      transform: translateY(28px) scale(0.97);
-      opacity: 0;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-    }
-    .modal-backdrop.is-open .modal-panel {
-      transform: translateY(0) scale(1);
-      opacity: 1;
-    }
-
-    /* ANIMASI KARTU PRODUK & POPUP BANTUAN */
-    .product-card {
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.2s ease;
-    }
-    .product-card:active { transform: scale(0.97); }
-    @media (hover: hover) {
-      .product-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.14);
-      }
-    }
-
-    .help-box {
-      transform: translateY(14px) scale(0.95);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-    }
-    .help-box.is-open {
-      transform: translateY(0) scale(1);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    @keyframes slideUpToast {
-      0% { opacity: 0; transform: translateY(16px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .toast-anim { animation: slideUpToast 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
-
-    @keyframes fadeUpCard {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .fade-up { animation: fadeUpCard 0.32s ease-out both; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .modal-backdrop { display: none; }
+    .modal-backdrop.is-open { display: flex; }
   </style>
 </head>
-<body class="pb-24 sm:pb-12">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
 
-  <!-- TOP ANNOUNCEMENT BAR -->
-  <div class="bg-slate-900 text-white text-[11px] font-medium py-1.5 px-3 text-center tracking-wide">
-    <span id="top-announcement">⚡ Garansi Jelas • Proses Kilat 1–15 Menit • Harga Terjangkau</span>
-  </div>
-
-  <!-- STICKY HEADER -->
-  <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
-      <a href="#beranda" class="flex items-center gap-2 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-blue-600/25">
-          P
-        </div>
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-sm shadow-sm">P</div>
         <div>
-          <div class="font-extrabold text-base tracking-tight text-slate-900 leading-none">POPIFY<span class="text-blue-600">.ID</span></div>
-          <div class="text-[9px] font-bold text-slate-500 tracking-wider uppercase mt-0.5">Premium Store</div>
+          <div class="font-extrabold tracking-tight text-base leading-none">POPIFY<span class="text-blue-600">.ID</span></div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Digital Subscription & Apps</div>
         </div>
-      </a>
+      </div>
 
-      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
-        <a href="#katalog" class="hover:text-blue-600 transition">Katalog</a>
-        <a href="#tentang" class="hover:text-blue-600 transition">Tentang</a>
-        <a href="#ulasan" class="hover:text-blue-600 transition">Ulasan</a>
-        <a href="#faq" class="hover:text-blue-600 transition">FAQ</a>
-      </nav>
-
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button onclick="openOrdersModal()" class="hidden sm:flex relative px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold items-center gap-1.5 transition">
-          <span>🧾</span>
-          <span>Pesanan</span>
+      <div class="flex items-center gap-2">
+        <button id="auth-btn" onclick="openAuthModal()" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-100 transition">
+          Masuk
         </button>
-
-        <button onclick="openCartModal()" class="relative p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition active:scale-95">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-          <span id="cart-count" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+        <button onclick="openHelpModal()" class="px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-100 transition">
+          Bantuan
         </button>
-
-        <div id="auth-guest-btns" class="flex items-center gap-1.5">
-          <button onclick="handleAccountNavClick()" class="hidden sm:inline-block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition">MASUK</button>
-          <button onclick="handleAccountNavClick()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition active:scale-95">
-            <span class="sm:hidden">Masuk</span>
-            <span class="hidden sm:inline">DAFTAR</span>
-          </button>
-        </div>
-
-        <div id="auth-user-pill" class="hidden items-center gap-1">
-          <button onclick="openOrdersModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]" id="user-avatar-char">U</span>
-            <span class="max-w-[65px] truncate" id="user-display-name">Akun</span>
-          </button>
-          <button onclick="logoutUser()" title="Keluar" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-          </button>
-        </div>
+        <button onclick="openCartModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5">
+          <span>Keranjang</span>
+          <span id="cart-badge" class="bg-white text-blue-600 rounded-full px-1.5 py-0.5 text-[10px] font-black">0</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- HERO BANNER CAROUSEL (AUTO-SLIDE MULUS + INDIKATOR TITIK) -->
-  <section id="beranda" class="max-w-6xl mx-auto px-4 pt-4">
-    <div id="banner-container" onscroll="updateBannerDots()" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth"><div class="shrink-0 w-full rounded-2xl p-5 text-white shadow-md flex flex-col justify-between" style="min-width:100%;background:linear-gradient(135deg,#0f172a,#1d4ed8);color:#ffffff;"><div onclick="document.getElementById('cara-order-section')?.scrollIntoView({behavior:'smooth'})" class="cursor-pointer"><span style="display:inline-block;font-size:10px;font-weight:800;background:rgba(255,255,255,0.2);padding:2px 10px;border-radius:999px;margin-bottom:8px;">PANDUAN</span><h2 style="font-size:18px;font-weight:800;line-height:1.3;">Cara Order di POPIFY.ID</h2><p style="font-size:12px;color:rgba(255,255,255,0.88);margin-top:4px;">Klik untuk melihat 4 langkah order, bayar via QRIS/e-wallet/bank, upload bukti, dan cek status di Pesanan Saya.</p></div><button type="button" onclick="document.getElementById('cara-order-section')?.scrollIntoView({behavior:'smooth'})" style="align-self:flex-start;margin-top:14px;background:#ffffff;color:#0f172a;font-weight:800;font-size:12px;padding:8px 16px;border-radius:12px;border:none;cursor:pointer;">Lihat Cara Order →</button></div></div>
-    <div id="banner-dots" class="flex items-center justify-center gap-1.5 mt-2.5"></div>
-  </section>
-
-  <!-- FLASH SALE & TERLARIS STRIP -->
-  <section class="max-w-6xl mx-auto px-4 pt-4">
-    <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 rounded-2xl p-4 text-white shadow-md">
-      <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-base shrink-0">⚡</span>
-          <div class="min-w-0">
-            <h2 class="text-xs sm:text-sm font-extrabold tracking-wide uppercase text-amber-400 truncate">Flash Deal & Terlaris Hari Ini</h2>
-            <p class="text-[10px] text-slate-300">Harga spesial berakhir dalam:</p>
-          </div>
-        </div>
-        <div id="flash-timer" class="bg-rose-600 text-white font-mono font-extrabold text-xs px-2.5 py-1 rounded-lg tracking-wider shadow shrink-0">
-          05:59:59
-        </div>
+  <!-- Hero & Filter -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+    <section class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl p-5 sm:p-7 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <span class="inline-block text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full">Proses Cepat & Bergaransi</span>
+        <h1 class="text-2xl sm:text-3xl font-black mt-2">Akun & Aplikasi Premium Terpercaya</h1>
+        <p class="text-sm text-blue-100 mt-1">Pilih paket, masukkan ke keranjang, lalu konfirmasi pesanan langsung ke WhatsApp admin.</p>
       </div>
-      <div id="bestseller-strip" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
-    </div>
-  </section>
-
-  <!-- SEARCH, SORT & CATEGORY FILTER -->
-  <section id="katalog" class="max-w-6xl mx-auto px-4 pt-6">
-    <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
-      <div class="flex gap-2 flex-1">
-        <div class="relative flex-1">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
-          <input type="text" id="search-input" oninput="renderProducts()" placeholder="Cari Netflix, ChatGPT, Canva..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-blue-500 card-shadow" />
-        </div>
-        <select id="sort-select" onchange="renderProducts()" class="px-2.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 card-shadow focus:outline-none shrink-0">
-          <option value="default">Urutkan: Populer</option>
-          <option value="cheapest">Termurah</option>
-          <option value="bestseller">Terlaris</option>
-        </select>
+      <div class="flex flex-wrap gap-2">
+        <a id="hero-wa-btn" href="https://wa.me/6287875077636" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-white text-blue-700 font-extrabold text-xs hover:bg-blue-50 transition">
+          Chat WA Bisnis
+        </a>
+        <button onclick="openReviewModal()" class="px-4 py-2.5 rounded-xl bg-blue-800/70 text-white font-bold text-xs hover:bg-blue-800 transition">
+          Tulis Ulasan
+        </button>
       </div>
+    </section>
 
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills">
-        <button onclick="setCategory('Semua')" data-cat="Semua" class="cat-pill active px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shrink-0 transition">Semua (35)</button>
-        <button onclick="setCategory('AI')" data-cat="AI" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">🤖 AI</button>
-        <button onclick="setCategory('Streaming')" data-cat="Streaming" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">🎬 Streaming</button>
-        <button onclick="setCategory('Editing')" data-cat="Editing" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">🎨 Editing</button>
-        <button onclick="setCategory('Musik')" data-cat="Musik" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">🎧 Musik</button>
-        <button onclick="setCategory('Produktivitas')" data-cat="Produktivitas" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">💼 Produktivitas</button>
+    <!-- Search & Categories -->
+    <section class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div id="category-tabs" class="flex gap-2 overflow-x-auto pb-1"></div>
+      <input id="search-input" oninput="renderProducts()" type="text" placeholder="Cari produk (Netflix, Canva, CapCut...)" class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    </section>
+
+    <!-- Product Grid -->
+    <section>
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-extrabold text-base">Ulasan Pelanggan</h2>
+        <button onclick="openReviewModal()" class="text-xs font-bold text-blue-600 hover:underline">+ Tambah Ulasan</button>
       </div>
-    </div>
+      <div id="reviews-list" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm"></div>
+    </section>
+  </main>
 
-    <!-- PRODUCT GRID -->
-    <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 mt-5">
-      <div class="bg-white rounded-2xl p-4 border border-slate-100 animate-pulse h-48"></div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-100 animate-pulse h-48"></div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-100 animate-pulse h-48"></div>
-      <div class="bg-white rounded-2xl p-4 border border-slate-100 animate-pulse h-48"></div>
-    </div>
-  </section>
-
-  <!-- TENTANG POPIFY.ID & KEPERCAYAAN INSTANSI -->
-  <section id="tentang" class="max-w-6xl mx-auto px-4 pt-12">
-    <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-8 card-shadow">
-      <div class="grid md:grid-cols-2 gap-6 items-center">
-        <div>
-          <span class="inline-block text-[11px] font-extrabold text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase tracking-wider">Tentang POPIFY.ID</span>
-          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-2">Platform Layanan Digital & Aplikasi Premium Terpercaya</h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
-            <strong>POPIFY.ID</strong> hadir menyediakan akses aplikasi produktivitas, AI, editing, hingga hiburan digital dengan harga terjangkau, proses aktivasi cepat, serta dukungan garansi yang transparan untuk pelajar, kreator, hingga profesional.
-          </p>
-          <div class="grid grid-cols-3 gap-2.5 mt-5">
-            <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
-              <div class="text-base sm:text-xl font-extrabold text-blue-600">35+</div>
-              <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Aplikasi Resmi</div>
-            </div>
-            <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
-              <div class="text-base sm:text-xl font-extrabold text-emerald-600">8.500+</div>
-              <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Order Terjual</div>
-            </div>
-            <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
-              <div class="text-base sm:text-xl font-extrabold text-amber-500">4.9★</div>
-              <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Kepuasan User</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-400">Dipercaya Pengguna Dari Berbagai Kalangan</div>
-          <h3 class="text-base sm:text-lg font-bold mt-1">Digunakan oleh Pelajar, Kampus & Instansi</h3>
-          <p class="text-xs text-slate-300 mt-1 leading-relaxed">Banyak pelanggan kami berasal dari lingkungan pendidikan, perkantoran, dan lembaga berikut untuk mendukung riset, desain, dan rapat online:</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 text-xs">
-            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
-              <span class="text-xl shrink-0">🎓</span>
-              <div class="min-w-0">
-                <div class="font-bold">Universitas & Kampus</div>
-                <div class="text-[11px] text-slate-300">UI, ITB, UGM, Unpad, Unsil & PTN/PTS</div>
-              </div>
-            </div>
-            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
-              <span class="text-xl shrink-0">🏫</span>
-              <div class="min-w-0">
-                <div class="font-bold">Sekolah & Guru</div>
-                <div class="text-[11px] text-slate-300">SMA, SMK, MA & Lembaga Bimbel</div>
-              </div>
-            </div>
-            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
-              <span class="text-xl shrink-0">🏛️</span>
-              <div class="min-w-0">
-                <div class="font-bold">Instansi Pemerintah</div>
-                <div class="text-[11px] text-slate-300">Staf Administrasi, Dinas & BUMN</div>
-              </div>
-            </div>
-            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
-              <span class="text-xl shrink-0">🚀</span>
-              <div class="min-w-0">
-                <div class="font-bold">Kreator & UMKM</div>
-                <div class="text-[11px] text-slate-300">Content Creator, Agensi & Reseller</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ULASAN PELANGGAN -->
-  <section id="ulasan" class="max-w-6xl mx-auto px-4 pt-10">
-    <div class="flex items-center justify-between gap-2 mb-4">
-      <div class="min-w-0">
-        <h2 class="text-base sm:text-xl font-extrabold text-slate-900">Ulasan Pelanggan</h2>
-        <p class="text-[11px] sm:text-xs text-slate-500">Pengalaman nyata pembeli di POPIFY.ID</p>
-      </div>
-      <button onclick="openReviewModal()" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-blue-500 text-xs font-bold text-slate-700 card-shadow transition active:scale-95">
-        ✍️ Tulis Ulasan
-      </button>
-    </div>
-    <div id="reviews-grid" class="grid sm:grid-cols-3 gap-3.5"></div>
-  </section>
-
-  <!-- FAQ SECTION -->
-  <section id="faq" class="max-w-3xl mx-auto px-4 pt-12">
-    <div class="text-center mb-5">
-      <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Pusat Informasi</span>
-      <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">Pertanyaan yang Sering Ditanyakan</h2>
-    </div>
-    <div class="grid grid-cols-2 bg-slate-200/80 p-1 rounded-2xl mb-4">
-      <button onclick="switchFaqTab('UMUM')" id="faq-tab-UMUM" class="py-2.5 rounded-xl text-xs font-extrabold tracking-wide bg-slate-900 text-white shadow transition">UMUM</button>
-      <button onclick="switchFaqTab('LANGGANAN')" id="faq-tab-LANGGANAN" class="py-2.5 rounded-xl text-xs font-extrabold tracking-wide text-slate-600 transition">LANGGANAN</button>
-    </div>
-    <div id="faq-list" class="space-y-3"></div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="max-w-6xl mx-auto px-4 pt-12 pb-6 text-center text-xs text-slate-500">
-    <div class="border-t border-slate-200 pt-6">
-      <div class="font-extrabold text-slate-800 text-sm">POPIFY<span class="text-blue-600">.ID</span></div>
-      <p class="mt-1">Layanan Digital & Aplikasi Premium Terpercaya • Jam Layanan 08.00 – 23.00 WIB</p>
-      <p class="mt-2 text-[11px] text-slate-400">© 2026 POPIFY.ID. All rights reserved.</p>
-    </div>
+  <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+    POPIFY.ID — WA Bisnis: <span id="footer-wa-text">087875077636</span>
   </footer>
 
-  <!-- LIVE SOCIAL PROOF POP-UP -->
-  <div id="social-proof-toast" class="hidden fixed bottom-20 sm:bottom-5 left-3.5 z-30 max-w-[270px] bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-2.5 shadow-xl toast-anim flex items-center gap-2.5">
-    <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 font-extrabold text-xs flex items-center justify-center shrink-0">✓</div>
-    <div class="text-[11px] leading-tight">
-      <div class="font-extrabold text-slate-900" id="sp-title">Rizky P. memesan ChatGPT</div>
-      <div class="text-[10px] text-slate-500 mt-0.5" id="sp-sub">Baru saja • Terverifikasi</div>
-    </div>
-  </div>
-
-  <!-- FLOATING LAYANAN BANTUAN POPUP -->
-  <div id="help-popup" class="help-box fixed bottom-20 right-4 z-40 w-72 bg-slate-900 text-white rounded-2xl p-4 shadow-2xl border border-slate-700">
-    <div class="flex items-center justify-between mb-2">
-      <span class="bg-blue-600 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Layanan Bantuan</span>
-      <button onclick="toggleHelpPopup()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
-    </div>
-    <div class="bg-slate-800/90 rounded-xl p-3 text-[11px] space-y-1.5 border border-slate-700">
-      <div class="flex justify-between">
-        <span class="text-slate-400">Senin – Sabtu</span>
-        <span class="font-bold text-emerald-400">08.00 – 23.00 WIB</span>
-      </div>
-      <div class="flex justify-between">
-        <span class="text-slate-400">Minggu</span>
-        <span class="font-bold text-amber-400">09.00 – 22.00 WIB</span>
-      </div>
-      <div class="text-[10px] text-slate-400 pt-1 border-t border-slate-700">*Jika slow respon sedang jam istirahat/sholat, chat pasti dibalas berurutan.</div>
-    </div>
-    <a id="help-wa-link" href="https://wa.me/6283185599953?text=Halo%20Admin%20POPIFY.ID,%20saya%20butuh%20bantuan." target="_blank" class="mt-3 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
-      💬 Chat Admin WhatsApp
-    </a>
-  </div>
-
-  <!-- DESKTOP FLOATING HELP BUTTON -->
-  <button onclick="toggleHelpPopup()" class="hidden sm:flex fixed bottom-5 right-5 z-40 items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white pl-3.5 pr-4 py-3 rounded-full shadow-xl font-bold text-xs transition active:scale-95">
-    <span>🤖</span>
-    <span onclick="openBantuanChoicesModal()">Bantuan</span>
-  </button>
-
-  <!-- MOBILE BOTTOM NAVIGATION BAR -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 glass-nav border-t border-slate-200 grid grid-cols-4 py-1.5 text-[10px] font-bold text-slate-600">
-    <a href="#katalog" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
-      <span class="text-base leading-none mb-1">🏠</span>
-      <span>Katalog</span>
-    </a>
-    <button onclick="openOrdersModal()" class="relative flex flex-col items-center justify-center py-1 hover:text-blue-600">
-      <span class="text-base leading-none mb-1">🧾</span>
-      <span>Pesanan</span>
-      <span id="order-badge" class="hidden absolute top-1 right-6 w-2 h-2 rounded-full bg-emerald-500"></span>
-    </button>
-    <button onclick="toggleHelpPopup()" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
-      <span class="text-base leading-none mb-1">💬</span>
-      <span onclick="openBantuanChoicesModal()">Bantuan</span>
-    </button>
-    <button onclick="handleAccountNavClick()" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
-      <span class="text-base leading-none mb-1">👤</span>
-      <span id="bottom-auth-label">Akun</span>
-    </button>
-  </nav>
-
-  <!-- MODAL 1: DETAIL PRODUK & PILIH VARIASI -->
-  <div id="product-modal" onclick="closeProductModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div id="modal-app-logo" class="w-11 h-11 rounded-2xl flex items-center justify-center overflow-hidden bg-slate-100 shrink-0"></div>
-          <div>
-            <span id="modal-app-cat" class="text-[10px] font-extrabold uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md"></span>
-            <h3 id="modal-app-name" class="font-extrabold text-base text-slate-900 mt-0.5"></h3>
-          </div>
-        </div>
-        <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">✕</button>
-      </div>
-
-      <div class="p-4 overflow-y-auto space-y-4">
-        <p id="modal-app-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+  <!-- Product Detail Modal -->
+  <div id="product-modal" onclick="if(event.target===this)closeProductModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <label class="block text-xs font-extrabold text-slate-800 mb-2">Pilih Paket / Variasi:</label>
-          <div id="modal-variants-list" class="space-y-2"></div>
+          <span id="pm-category" class="text-[11px] font-bold text-blue-600 uppercase"></span>
+          <h3 id="pm-title" class="text-lg font-black"></h3>
         </div>
-        <div id="variant-detail-box" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2 text-xs">
-          <div class="flex justify-between">
-            <span class="text-slate-500">Durasi & Tipe</span>
-            <span id="vd-meta" class="font-bold text-slate-800 text-right"></span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Garansi</span>
-            <span id="vd-warranty" class="font-bold text-emerald-600 text-right"></span>
-          </div>
-          <div id="vd-wholesale-row" class="hidden justify-between bg-indigo-50 text-indigo-800 px-2.5 py-1.5 rounded-lg font-bold text-[11px]">
-            <span>🏷️ Info Grosir / Reseller:</span>
-            <span id="vd-wholesale"></span>
-          </div>
-          <div class="pt-2 border-t border-slate-200">
-            <div class="text-[11px] font-bold text-slate-700 mb-0.5">Deskripsi & Ketentuan:</div>
-            <p id="vd-desc" class="text-[11px] text-slate-600 leading-relaxed"></p>
-            <p id="vd-terms" class="text-[11px] text-amber-700 bg-amber-50 p-2 rounded-lg mt-1.5 font-medium"></p>
-          </div>
-        </div>
+        <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
-
-      <div class="p-4 border-t border-slate-100 bg-white flex items-center justify-between gap-3">
+      <p id="pm-desc" class="text-sm text-slate-600"></p>
+      <div class="space-y-1.5">
+        <label class="text-xs font-bold text-slate-700">Pilih Durasi / Paket</label>
+        <div id="pm-variants" class="space-y-2"></div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
         <div>
-          <div class="text-[10px] font-semibold text-slate-500">Harga Paket</div>
-          <div id="modal-selected-price" class="text-lg font-extrabold text-blue-600">Rp0</div>
+          <div class="text-[11px] text-slate-500">Harga Terpilih</div>
+          <div id="pm-price" class="text-lg font-black text-blue-600">Rp0</div>
         </div>
-        <button id="btn-add-cart" onclick="addSelectedToCart()" class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-extrabold text-xs shadow-lg shadow-blue-600/20 transition active:scale-95">
-          + Tambah ke Keranjang
+        <button id="pm-add-btn" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700 transition">
+          Tambah ke Keranjang
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 2: KERANJANG & CHECKOUT -->
-  <div id="cart-modal" onclick="closeCartModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-slate-900">🛒 Keranjang & Pembayaran</h3>
-        <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+  <!-- Cart Modal -->
+  <div id="cart-modal" onclick="if(event.target===this)closeCartModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black">Keranjang Belanja</h3>
+        <button onclick="closeCartModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none">&times;</button>
       </div>
-
-      <div class="p-4 overflow-y-auto space-y-4">
-        <div id="cart-items-list" class="space-y-2.5"></div>
-        <div id="wholesale-discount-note" class="hidden text-[11px] font-bold text-indigo-700 bg-indigo-50 px-3 py-2 rounded-xl border border-indigo-200">
-          🎉 Diskon Grosir Reseller otomatis aktif untuk pembelian ≥ 5 pcs!
+      <div id="cart-items" class="space-y-2 max-h-60 overflow-y-auto text-sm"></div>
+      <div class="space-y-2 pt-2 border-t border-slate-100">
+        <input id="buyer-name" type="text" placeholder="Nama / Kontak kamu (opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        <div class="flex items-center justify-between font-bold text-sm">
+          <span>Total</span>
+          <span id="cart-total" class="text-blue-600 font-black">Rp0</span>
         </div>
-
-        <div class="flex gap-2">
-          <input type="text" id="voucher-input" placeholder="Kode promo (cth: POPIFYHEMAT)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs uppercase font-bold" />
-          <button onclick="applyVoucher()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Pakai</button>
-        </div>
-        <div id="voucher-msg" class="text-[11px] font-semibold hidden"></div>
-
-        <div class="space-y-2.5 pt-2 border-t border-slate-100">
-          <div class="space-y-2">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama <span class="text-[10px] font-normal text-slate-400">(opsional)</span></label>
-              <input type="text" id="checkout-name" oninput="syncCheckoutCustomerField()" placeholder="Contoh: Firman" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Tujuan Pengiriman Akun (Email / No. WhatsApp) *</label>
-              <input type="text" id="checkout-target" oninput="syncCheckoutCustomerField()" placeholder="Contoh: 0831xxxx atau email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
-            </div>
-            <input type="hidden" id="checkout-customer" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Pilih Metode Pembayaran *</label>
-            <div id="payment-methods-list" class="grid grid-cols-2 gap-2"></div>
-          </div>
-
-          <div id="payment-detail-card" class="hidden bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 text-xs space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-blue-900" id="pay-selected-name">QRIS</span>
-              <span class="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-md" id="pay-selected-type">QRIS</span>
-            </div>
-            <div id="pay-qris-box" class="hidden text-center py-2">
-              <img id="pay-qris-img" src="" alt="QRIS POPIFY.ID" class="w-full max-w-[320px] h-auto object-contain mx-auto rounded-2xl bg-white border border-slate-200 shadow-sm" />
-              <div class="text-[10px] text-slate-500 mt-1">Simpan/Screenshot QRIS di atas lalu scan di aplikasi pembayaranmu</div>
-            </div>
-            <div id="pay-acc-box" class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200">
-              <div>
-                <div class="font-extrabold text-slate-900 text-sm" id="pay-acc-number">083185599953</div>
-                <div class="text-[10px] text-slate-500" id="pay-acc-holder">a.n. Firman Sukirman</div>
-              </div>
-              <button onclick="copyAccNumber()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[10px] font-bold">Salin</button>
-            </div>
-            <p id="pay-instructions" class="text-[11px] text-slate-600"></p>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Upload Bukti Transfer (Screenshot/Foto) *</label>
-            <input type="file" id="proof-file-input" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1.5" />
-          </div>
-        </div>
-
-        <div class="bg-slate-50 rounded-2xl p-3.5 space-y-1.5 text-xs">
-          <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="cart-subtotal">Rp0</span></div>
-          <div class="flex justify-between text-emerald-600"><span>Diskon</span><span id="cart-discount">-Rp0</span></div>
-          <div class="flex justify-between font-extrabold text-sm text-slate-900 pt-1.5 border-t border-slate-200"><span>Total Bayar</span><span id="cart-total">Rp0</span></div>
-        </div>
-      </div>
-
-      <div class="p-4 border-t border-slate-100">
-        <button id="btn-submit-order" onclick="submitOrder()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/20 transition active:scale-95">
-          ✅ Kirim Pesanan & Bukti Bayar
+        <button onclick="checkoutWhatsApp()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-xs hover:bg-emerald-700 transition">
+          Checkout via WhatsApp
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: MENU PESANAN SAYA -->
-  <div id="orders-modal" onclick="closeOrdersModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 class="font-extrabold text-base text-slate-900">🧾 Pesanan Saya</h3>
-          <p class="text-[11px] text-slate-500">Pantau status verifikasi & ambil akun pesananmu</p>
-        </div>
-        <button onclick="closeOrdersModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+  <!-- Help Modal -->
+  <div id="help-modal" onclick="if(event.target===this)closeHelpModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base">Pusat Bantuan POPIFY.ID</h3>
+        <button onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
-
-      <div class="px-4 pt-3 pb-2 bg-slate-50 border-b border-slate-100 flex gap-2">
-        <input type="text" id="track-order-input" placeholder="Lacak kode order (cth: POP-123456)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs uppercase font-bold" />
-        <button onclick="trackByCode()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Lacak</button>
-      </div>
-
-      <div id="order-status-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2 text-[11px] font-extrabold"><button type="button" data-st="all" onclick="setOrderStatusFilter('all')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0">Semua</button><button type="button" data-st="terkirim" onclick="setOrderStatusFilter('terkirim')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Terkirim</button><button type="button" data-st="diproses" onclick="setOrderStatusFilter('diproses')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Diproses</button><button type="button" data-st="selesai" onclick="setOrderStatusFilter('selesai')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Selesai</button><button type="button" data-st="dibatalkan" onclick="setOrderStatusFilter('dibatalkan')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Dibatalkan</button></div><div id="my-orders-list" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+      <p class="text-xs text-slate-600">Butuh bantuan pesanan, pembayaran, atau garansi akun? Hubungi WhatsApp bisnis resmi kami.</p>
+      <a id="help-wa-link" href="https://wa.me/6287875077636" target="_blank" rel="noopener" class="block text-center py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700">
+        Buka WhatsApp (087875077636)
+      </a>
     </div>
   </div>
 
-  <!-- MODAL 4: MASUK / DAFTAR AKUN -->
-  <div id="bantuan-choices-modal" onclick="closeBantuanChoicesModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-4 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-        <div>
-          <h3 class="font-extrabold text-sm text-slate-900">🎧 Pusat Bantuan POPIFY.ID</h3>
-          <p class="text-[11px] text-slate-500">Pilih jalur chat yang paling nyaman buat kamu</p>
-        </div>
-        <button type="button" onclick="closeBantuanChoicesModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+  <!-- Auth Modal -->
+  <div id="auth-modal" onclick="if(event.target===this)closeAuthModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base">Akun Pelanggan</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
-      <div class="space-y-2 text-xs">
-        <button type="button" onclick="closeBantuanChoicesModal();openLiveChatModal();" class="w-full p-3 rounded-2xl bg-blue-50 hover:bg-blue-100/80 border border-blue-200 text-left flex items-center justify-between transition">
-          <div>
-            <div class="font-extrabold text-blue-900">💬 Live Chat Langsung di Web</div>
-            <div class="text-[11px] text-blue-700/80">Chat real-time dengan admin tanpa keluar halaman</div>
-          </div>
-          <span class="font-extrabold text-blue-600">›</span>
-        </button>
-        <a id="bantuan-wa-link" href="https://wa.me/6283185599953?text=Halo%20Admin%20POPIFY.ID%2C%20saya%20butuh%20bantuan." target="_blank" class="w-full p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-left flex items-center justify-between transition">
-          <div>
-            <div class="font-extrabold text-emerald-900">📱 Chat via WhatsApp Admin</div>
-            <div class="text-[11px] text-emerald-700/80">Buka aplikasi WhatsApp untuk konfirmasi detail</div>
-          </div>
-          <span class="font-extrabold text-emerald-600">›</span>
-        </a>
-      </div>
-    </div>
-  </div>
-  <div id="live-chat-modal" onclick="closeLiveChatModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
-      <div class="px-4 py-3.5 text-white flex items-center justify-between gap-3 shrink-0" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center font-extrabold text-sm shrink-0">💬</div>
-          <div class="min-w-0">
-            <h3 class="font-extrabold text-sm leading-tight truncate">Live Chat POPIFY.ID</h3>
-            <p class="text-[10px] text-emerald-200 font-semibold flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-              <span>Admin Online • Balas via Web &amp; WA</span>
-            </p>
-          </div>
-        </div>
-        <button type="button" onclick="closeLiveChatModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold shrink-0">✕</button>
-      </div>
-
-      <div class="px-3 py-2 bg-slate-50 border-b border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-        <button type="button" onclick="sendQuickChat('Halo Min, mau tanya status pesanan saya.')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 shrink-0">📦 Tanya Status</button>
-        <button type="button" onclick="sendQuickChat('Halo Min, saya sudah upload bukti pembayaran.')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 shrink-0">🧾 Sudah Bayar</button>
-        <button type="button" onclick="sendQuickChat('Halo Min, info stok & garansi akun dong.')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 shrink-0">🛡️ Info Garansi</button>
-      </div>
-
-      <div id="chat-messages-box" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-100/70 text-xs">
-        <div class="text-center text-[11px] text-slate-400 py-4">Memuat percakapan...</div>
-      </div>
-
-      <div id="chat-action-strip" class="px-3 py-1.5 bg-blue-50/70 border-t border-blue-100 flex items-center justify-between gap-2 text-[10px] shrink-0">
-        <button type="button" onclick="closeLiveChatModal();openOrdersModal();" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 font-extrabold">📦 Cek Pesanan Saya</button>
-        <button type="button" id="chat-agent-btn" onclick="requestLiveAgentEscalation()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-extrabold">🙋 Chat dengan Admin</button>
-      </div>
-      <form onsubmit="submitLiveChatMessage(event)" class="p-2.5 bg-white border-t border-slate-200/80 flex items-center gap-2 shrink-0">
-        <input type="text" id="chat-message-input" placeholder="Tulis pesan ke admin..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs focus:outline-none focus:bg-white focus:border-blue-500" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shrink-0">Kirim</button>
-      </form>
-    </div>
-  </div>
-  <div id="account-settings-modal" onclick="closeAccountSettingsModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
-      <div class="p-4 text-white flex items-center justify-between gap-3" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="acct-avatar-badge" class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-base shrink-0">F</div>
-          <div class="min-w-0">
-            <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 px-2 py-0.5 rounded-full">Member POPIFY.ID</span>
-            <h3 class="font-extrabold text-sm leading-tight mt-0.5 truncate">Pengaturan Akun</h3>
-            <p id="acct-user-email" class="text-[11px] text-white/80 truncate"></p>
-          </div>
-        </div>
-        <button type="button" onclick="closeAccountSettingsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold shrink-0">✕</button>
-      </div>
-
-      <div class="p-4 space-y-3 text-xs max-h-[78vh] overflow-y-auto">
-        <div class="rounded-2xl border border-slate-200/90 bg-white divide-y divide-slate-100 overflow-hidden">
-          <button type="button" onclick="closeAccountSettingsModal();openOrdersModal();" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition">
-            <span class="font-bold text-slate-800 flex items-center gap-2.5"><span>📦</span><span>Pesanan Saya &amp; Lacak Status</span></span>
-            <span class="text-slate-400 font-bold">›</span>
-          </button>
-          <a id="acct-wa-quick" href="https://wa.me/6283185599953" target="_blank" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition">
-            <span class="font-bold text-slate-800 flex items-center gap-2.5"><span>💬</span><span>Bantuan Admin WhatsApp</span></span>
-            <span class="text-slate-400 font-bold">›</span>
-          </a>
-        </div>
-
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
-          <div class="text-[11px] font-extrabold text-slate-800">Preferensi Pengiriman Akun</div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Panggilan <span class="text-slate-400">(opsional)</span></label>
-            <input type="text" id="acct-default-name" placeholder="Contoh: Firman" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tujuan Kirim Akun (Email / No. WA)</label>
-            <input type="text" id="acct-default-target" placeholder="Contoh: 0831xxxx atau email@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-          </div>
-          <button type="button" onclick="saveAccountSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition active:scale-98">Simpan Preferensi</button>
-        </div>
-
-        
-      </div>
-    </div>
-  </div>
-  <div id="auth-modal" onclick="closeAuthModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h3 id="auth-modal-title" class="font-extrabold text-lg text-slate-900">Masuk ke POPIFY.ID</h3>
-        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-      </div>
-      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-4 text-xs font-bold">
-        <button onclick="switchAuthTab('login')" id="tab-auth-login" class="py-2 rounded-lg bg-white text-slate-900 shadow-xs transition">Masuk</button>
-        <button onclick="switchAuthTab('register')" id="tab-auth-register" class="py-2 rounded-lg text-slate-500 transition">Daftar Baru</button>
-      </div>
-      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
-        <div id="auth-name-wrap" class="hidden">
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lengkap</label>
-          <input type="text" id="auth-name" placeholder="Nama kamu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Email</label>
-          <input type="email" id="auth-email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Password</label>
-          <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
-        </div>
-        <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-lg shadow-blue-600/20 transition active:scale-95">Masuk Sekarang</button>
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-2.5">
+        <input id="auth-email" type="email" required placeholder="Email" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        <input id="auth-password" type="password" required placeholder="Password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700">Masuk</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 5: TULIS ULASAN -->
-  <div id="review-modal" onclick="closeReviewModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="font-extrabold text-base text-slate-900">✍️ Tulis Ulasan</h3>
-        <button onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+  <!-- Review Modal -->
+  <div id="review-modal" onclick="if(event.target===this)closeReviewModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-base">Kirim Ulasan</h3>
+        <button onclick="closeReviewModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
       </div>
-      <form onsubmit="submitReview(event)" class="space-y-3 text-xs">
-        <input type="text" id="rev-name" required placeholder="Nama kamu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
-        <input type="text" id="rev-role" placeholder="Status / Instansi (cth: Mahasiswa UI / Umum)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
-        <input type="text" id="rev-product" placeholder="Produk yang dibeli (cth: Netflix / ChatGPT)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
-        <textarea id="rev-comment" required rows="3" placeholder="Tulis pengalaman belanjamu di POPIFY.ID..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"></textarea>
-        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-extrabold transition active:scale-95">Kirim Ulasan</button>
+      <form onsubmit="handleReviewSubmit(event)" class="space-y-2.5">
+        <input id="rev-name" type="text" required placeholder="Nama kamu" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        <input id="rev-product" type="text" required placeholder="Produk yang dibeli" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        <textarea id="rev-comment" rows="3" required placeholder="Tulis pengalamanmu..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs hover:bg-blue-700">Kirim</button>
       </form>
     </div>
   </div>
 
   <script>
     const cfg = window.POPIFY_CONFIG || {};
+    const WA_NUMBER = (cfg.DEFAULT_WHATSAPP || "6287875077636").replace(/\D/g, "") || "6287875077636";
+
     let db = null;
     try {
       if (window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY) {
         db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
       }
-    } catch (e) { console.error("Supabase init error:", e); }
-
-    const APP_LOGOS = {
-      'netflix': 'https://cdn.simpleicons.org/netflix/E50914',
-      'youtube premium': 'https://cdn.simpleicons.org/youtube/FF0000',
-      'spotify premium': 'https://cdn.simpleicons.org/spotify/1DB954',
-      'apple music': 'https://cdn.simpleicons.org/applemusic/FA243C',
-      'chatgpt': 'https://cdn.simpleicons.org/openai/10A37F',
-      'claude ai': 'https://cdn.simpleicons.org/anthropic/D97757',
-      'gemini ai pro / plus': 'https://cdn.simpleicons.org/googlegemini/2563EB',
-      'grok ai': 'https://cdn.simpleicons.org/x/0F172A',
-      'canva pro': 'https://cdn.simpleicons.org/canva/00C4CC',
-      'capcut pro': 'https://logo.clearbit.com/capcut.com',
-      'alight motion': 'https://logo.clearbit.com/alightmotion.com',
-      'lightroom': 'https://cdn.simpleicons.org/adobelightroom/31A8FF',
-      'picsart pro': 'https://cdn.simpleicons.org/picsart/C026D3',
-      'meitu vip / vip+': 'https://logo.clearbit.com/meitu.com',
-      'wink vip+': 'https://logo.clearbit.com/wink.meitu.com',
-      'dazzscam': 'https://logo.clearbit.com/dazz.camera',
-      'disney+': 'https://logo.clearbit.com/disneyplus.com',
-      'amazon prime video': 'https://cdn.simpleicons.org/primevideo/00A8E1',
-      'hbo max': 'https://cdn.simpleicons.org/hbo/5B21B6',
-      'vidio': 'https://logo.clearbit.com/vidio.com',
-      'viu': 'https://logo.clearbit.com/viu.com',
-      'wetv': 'https://logo.clearbit.com/wetv.vip',
-      'iqiyi': 'https://logo.clearbit.com/iq.com',
-      'bstation': 'https://cdn.simpleicons.org/bilibili/00AEEC',
-      'loklok': 'https://logo.clearbit.com/loklok.com',
-      'dramabox': 'https://logo.clearbit.com/dramaboxdb.com',
-      'youku': 'https://logo.clearbit.com/youku.com',
-      'leonardo ai': 'https://logo.clearbit.com/leonardo.ai',
-      'muse ai': 'https://logo.clearbit.com/muse.ai',
-      'duolinggo': 'https://cdn.simpleicons.org/duolingo/58CC02',
-      'microsoft 365': 'https://cdn.simpleicons.org/microsoftoffice/D83B01',
-      'scribd': 'https://cdn.simpleicons.org/scribd/1E7B85',
-      'get contact': 'https://logo.clearbit.com/getcontact.com',
-      'vpn hma': 'https://logo.clearbit.com/hidemyass.com',
-      'zoom pro': 'https://cdn.simpleicons.org/zoom/2D8CFF'
-    };
-
-    function getAppLogoHtml(product, sizeClass = 'w-11 h-11') {
-      const key = (product.name || '').toLowerCase().trim();
-      const logoUrl = product.image_url || APP_LOGOS[key] || '';
-      const initials = (product.name || 'P').substring(0, 2).toUpperCase();
-      const bg = product.accent_color || '#2563EB';
-      if (logoUrl) {
-        return `<img src="${logoUrl}" alt="${product.name}" class="w-7 h-7 object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-                <div style="display:none;background:${bg}" class="${sizeClass} rounded-2xl text-white font-extrabold text-sm items-center justify-center">${initials}</div>`;
-      }
-      return `<div style="background:${bg}" class="${sizeClass} rounded-2xl text-white font-extrabold text-sm flex items-center justify-center">${initials}</div>`;
+    } catch (e) {
+      console.warn("Supabase init fallback:", e);
     }
 
-    let allProducts = [];
-    let currentCategory = 'Semua';
+    const FALLBACK_PRODUCTS = [
+      { id: "netflix-1b", name: "Netflix Premium", category: "Streaming", description: "Akun sharing/private berkualitas tinggi, garansi sesuai paket.", variants: [{ label: "1 Bulan (Sharing)", price: 28000, stock: 12 }, { label: "1 Bulan (Private)", price: 115000, stock: 5 }] },
+      { id: "yt-1b", name: "YouTube Premium", category: "Streaming", description: "Bebas iklan + YouTube Music, langsung aktif ke akun kamu.", variants: [{ label: "1 Bulan (Individu/Famhead)", price: 14000, stock: 20 }, { label: "3 Bulan", price: 38000, stock: 10 }] },
+      { id: "canva-1b", name: "Canva Pro", category: "Desain & Edit", description: "Akses fitur Pro, template premium, dan penghapus latar belakang.", variants: [{ label: "1 Bulan (Invite)", price: 12000, stock: 25 }, { label: "1 Tahun", price: 45000, stock: 8 }] },
+      { id: "capcut-1b", name: "CapCut Pro", category: "Desain & Edit", description: "Efek, transisi, dan ekspor Pro untuk kebutuhan konten.", variants: [{ label: "1 Bulan", price: 18000, stock: 15 }] },
+      { id: "chatgpt-1b", name: "ChatGPT Plus", category: "AI Tools", description: "Akses model AI unggulan untuk produktivitas harian.", variants: [{ label: "1 Bulan (Sharing)", price: 35000, stock: 9 }] },
+      { id: "spotify-1b", name: "Spotify Premium", category: "Musik", description: "Dengarkan musik tanpa iklan dan unduh offline.", variants: [{ label: "1 Bulan", price: 16000, stock: 14 }] }
+    ];
+
+    const FALLBACK_REVIEWS = [
+      { customer_name: "Rizky A.", product_name: "Canva Pro", comment: "Proses cepat, langsung bisa dipakai." },
+      { customer_name: "Nadia P.", product_name: "YouTube Premium", comment: "Aman dan responsif saat ditanya." },
+      { customer_name: "Dimas K.", product_name: "Netflix Premium", comment: "Harga bersahabat, kualitas lancar." }
+    ];
+
+    let products = [...FALLBACK_PRODUCTS];
+    let reviews = [...FALLBACK_REVIEWS];
+    let activeCategory = "Semua";
     let selectedProduct = null;
-    let selectedVariant = null;
-    let cart = JSON.parse(localStorage.getItem('popify_cart') || '[]');
-    let appliedVoucher = null;
-    let paymentMethods = [];
-    let selectedPayment = null;
-    let allFaqs = [];
-    let currentFaqTab = 'UMUM';
-    let currentUser = null;
-    let authMode = 'login';
-    let storeSettings = {};
-    let bannerCount = 0;
-    let currentBannerIdx = 0;
+    let selectedVariantIdx = 0;
+    let cart = JSON.parse(localStorage.getItem("popify_cart") || "[]");
 
-    function copyTextQuick(val, label) {
-      if (!val) return;
-      navigator.clipboard.writeText(val);
-      alert((label || "Teks") + " berhasil disalin: " + val);
-    }
-    function scrollToHowToOrder(e) {
-      if (e) e.preventDefault();
-      const el = document.getElementById("cara-order-section");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        return true;
-      }
-      return false;
-    }
-    document.addEventListener("click", function(ev) {
-      const target = ev.target.closest("[data-target-section], .banner-card, .promo-banner, [onclick]");
-      if (!target) return;
-      const ds = target.getAttribute("data-target-section") || "";
-      const txt = (target.innerText || "").toLowerCase();
-      if (ds === "cara-order" || txt.includes("cara order")) {
-        if (document.getElementById("cara-order-section")) {
-          scrollToHowToOrder(ev);
-        }
-      }
-    });
-    const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
-
-        function syncCheckoutCustomerField() {
-      const n = (document.getElementById("checkout-name")?.value || "").trim();
-      const t = (document.getElementById("checkout-target")?.value || "").trim();
-      const hid = document.getElementById("checkout-customer");
-      if (!hid) return;
-      if (n && t) hid.value = `${n} (${t})`;
-      else hid.value = t || n || "";
-    }
-    (function fillCheckoutPrefsOnLoad() {
-      try {
-        const prefs = JSON.parse(localStorage.getItem("popify_acct_prefs") || "{}");
-        if (prefs.name && document.getElementById("checkout-name")) document.getElementById("checkout-name").value = prefs.name;
-        if (prefs.target && document.getElementById("checkout-target")) document.getElementById("checkout-target").value = prefs.target;
-        syncCheckoutCustomerField();
-      } catch (_) {}
-    })();
-
-    function openModalEl(id) { document.getElementById(id).classList.add('is-open'); }
-    function closeModalEl(id) { document.getElementById(id).classList.remove('is-open'); }
-
-    async function initApp() {
-      updateCartBadge();
-      startFlashTimer();
-      startSocialProofLoop();
-
-      let session = null;
-      try {
-        if (db && db.auth && typeof db.auth.getSession === "function") {
-          const res = await db.auth.getSession();
-          session = res && res.data ? res.data.session : null;
-        }
-      } catch (e) { console.error("getSession error:", e); }
-      if (session?.user) setLoggedInUser(session.user);
-
-      db.auth.onAuthStateChange((_event, session) => {
-        if (session?.user) setLoggedInUser(session.user);
-        else setLoggedOutUser();
-      });
-
-      const [prodRes, banRes, payRes, revRes, faqRes, setRes] = await Promise.all([
-        db.from('products').select('*, product_variants(*)').order('sort_order', { ascending: true }),
-        db.from('banners').select('*').eq('is_active', true).order('sort_order'),
-        db.from('payment_methods').select('*').eq('is_active', true).order('sort_order'),
-        db.from('reviews').select('*').eq('is_visible', true).order('created_at', { ascending: false }).limit(6),
-        db.from('faqs').select('*').order('sort_order'),
-        db.from('store_settings').select('*').eq('id', 1).single()
-      ]);
-
-      allProducts = prodRes.data || [];
-      paymentMethods = payRes.data || [];
-      allFaqs = faqRes.data || [];
-      storeSettings = setRes.data || {};
-
-      if (storeSettings.announcement) {
-        document.getElementById('top-announcement').textContent = '⚡ ' + storeSettings.announcement;
-      }
-      const wa = storeSettings.whatsapp_number || '6283185599953';
-      document.getElementById('help-wa-link').href = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin POPIFY.ID, saya butuh bantuan.')}`;
-
-      renderBanners(banRes.data || []);
-      renderBestSellers();
-      renderProducts();
-      renderPaymentMethods();
-      renderReviews(revRes.data || []);
-      renderFaqs();
-      checkSavedOrderBadge();
+    function formatRp(n) {
+      return "Rp" + Number(n || 0).toLocaleString("id-ID");
     }
 
-    function startFlashTimer() {
-      let secs = 6 * 3600 - 1;
-      setInterval(() => {
-        if (secs <= 0) secs = 6 * 3600;
-        secs--;
-        const h = String(Math.floor(secs / 3600)).padStart(2, '0');
-        const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
-        const s = String(secs % 60).padStart(2, '0');
-        document.getElementById('flash-timer').textContent = `${h}:${m}:${s}`;
-      }, 1000);
+    function openEl(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("is-open");
+    }
+    function closeEl(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("is-open");
     }
 
-    function startSocialProofLoop() {
-      const samples = [
-        { title: 'Rizky P. memesan ChatGPT Plus', sub: '1 menit lalu • Terverifikasi' },
-        { title: 'Nadia A. memesan Canva Pro 1 Tahun', sub: '3 menit lalu • Mahasiswa' },
-        { title: 'Fajar S. memesan Netflix 4K 1 Bulan', sub: '4 menit lalu • Terverifikasi' },
-        { title: 'Dina K. memesan CapCut Pro 7 Hari', sub: '6 menit lalu • Terverifikasi' },
-        { title: 'Arif M. memesan Gemini AI Pro', sub: '8 menit lalu • Terverifikasi' }
-      ];
-      let i = 0;
-      setInterval(() => {
-        const toast = document.getElementById('social-proof-toast');
-        const item = samples[i % samples.length];
-        document.getElementById('sp-title').textContent = item.title;
-        document.getElementById('sp-sub').textContent = item.sub;
-        toast.classList.remove('hidden');
-        setTimeout(() => toast.classList.add('hidden'), 4000);
-        i++;
-      }, 11000);
-    }
-
-    function setLoggedInUser(user) {
-      currentUser = user;
-      document.getElementById('auth-guest-btns').classList.add('hidden');
-      const pill = document.getElementById('auth-user-pill');
-      pill.classList.remove('hidden');
-      pill.classList.add('flex');
-      const name = user.user_metadata?.full_name || user.email.split('@')[0];
-      document.getElementById('user-display-name').textContent = name;
-      document.getElementById('user-avatar-char').textContent = name[0].toUpperCase();
-      document.getElementById('bottom-auth-label').textContent = name.slice(0, 8);
-      document.getElementById('checkout-customer').value = `${name} (${user.email})`;
-    }
-
-    function setLoggedOutUser() {
-      currentUser = null;
-      document.getElementById('auth-guest-btns').classList.remove('hidden');
-      document.getElementById('auth-user-pill').classList.add('hidden');
-      document.getElementById('auth-user-pill').classList.remove('flex');
-      document.getElementById('bottom-auth-label').textContent = 'Akun';
-    }
-
-    function ensureHowToOrderEl() {
-      let el = document.getElementById("cara-order-section");
-      if (el) return el;
-      el = document.createElement("section");
-      el.id = "cara-order-section";
-      el.className = "max-w-5xl mx-auto px-4 my-6";
-      el.innerHTML = `<div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="font-extrabold text-sm sm:text-base text-slate-900">📌 Cara Order di POPIFY.ID</h2>
-            <p class="text-[11px] text-slate-500">Ikuti 4 langkah singkat berikut agar pesanan cepat diproses.</p>
-          </div>
-          <span class="text-[10px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full shrink-0">Cepat & Aman</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div class="font-extrabold text-blue-600 mb-1">1. Pilih Produk & Paket</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">Pilih aplikasi, tentukan paket atau durasi yang diinginkan, lalu masukkan ke keranjang.</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div class="font-extrabold text-blue-600 mb-1">2. Bayar & Upload Bukti</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">Gunakan voucher jika ada, bayar via QRIS, e-wallet, atau bank, lalu unggah screenshot bukti bayar.</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div class="font-extrabold text-blue-600 mb-1">3. Notif & Konfirmasi</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">Pesanan langsung tercatat otomatis. Chat WA admin bersifat opsional jika butuh konfirmasi tambahan.</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div class="font-extrabold text-blue-600 mb-1">4. Terima Akun & Cek Status</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">Simpan kode order lalu cek status dan detail akun di menu Pesanan Saya atau pesan dari admin.</p>
-          </div>
-        </div>
-      </div>`;
-      document.body.appendChild(el);
-      return el;
-    }
-
-    function handleBannerAction(title, category, ctaText) {
-      const check = `${title || ""} ${category || ""} ${ctaText || ""}`.toLowerCase();
-      if (check.includes("cara order") || check.includes("panduan")) {
-        const sec = ensureHowToOrderEl();
-        sec.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
-      if (typeof setCategory === "function") setCategory(category || "Semua");
-      const kat = document.getElementById("katalog");
-      if (kat) kat.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function renderBanners(banners) {
-      if (typeof ensureHowToOrderEl === "function") ensureHowToOrderEl();
-      const dbBanners = Array.isArray(banners) ? banners : [];
-      const hasHowToOrder = dbBanners.some(b => String(b.title || "").toLowerCase().includes("cara order"));
-      const howBannerObj = {
-        badge_text: "PANDUAN",
-        title: "Cara Order di POPIFY.ID",
-        subtitle: "Klik untuk melihat 4 langkah order, bayar via QRIS/e-wallet/bank, upload bukti, dan cek status di Pesanan Saya.",
-        target_category: "cara-order",
-        cta_text: "Lihat Cara Order",
-        __isHowToOrder: true
-      };
-      const list = hasHowToOrder ? dbBanners : [howBannerObj, ...dbBanners];
-      bannerCount = list.length;
-
-      const colors = [
-        "from-blue-600 via-indigo-600 to-violet-600",
-        "from-slate-900 via-blue-950 to-indigo-900",
-        "from-emerald-600 via-teal-600 to-cyan-700"
-      ];
-      const box = document.getElementById("banner-container");
-      if (!box) return;
-
-      box.innerHTML = list.map((b, i) => {
-        if (b.__isHowToOrder) return `<div class="shrink-0 w-full sm:w-[460px] snap-start rounded-2xl p-5 text-white shadow-md flex flex-col justify-between" style="min-width:100%;max-width:480px;background:linear-gradient(135deg,#0f172a,#1d4ed8);color:#ffffff;"><div onclick="document.getElementById('cara-order-section')?.scrollIntoView({behavior:'smooth'})" class="cursor-pointer"><span style="display:inline-block;font-size:10px;font-weight:800;background:rgba(255,255,255,0.2);padding:2px 10px;border-radius:999px;margin-bottom:8px;">PANDUAN</span><h2 style="font-size:18px;font-weight:800;line-height:1.3;">Cara Order di POPIFY.ID</h2><p style="font-size:12px;color:rgba(255,255,255,0.88);margin-top:4px;">Klik untuk melihat 4 langkah order, bayar via QRIS/e-wallet/bank, upload bukti, dan cek status di Pesanan Saya.</p></div><button type="button" onclick="document.getElementById('cara-order-section')?.scrollIntoView({behavior:'smooth'})" style="align-self:flex-start;margin-top:14px;background:#ffffff;color:#0f172a;font-weight:800;font-size:12px;padding:8px 16px;border-radius:12px;border:none;cursor:pointer;">Lihat Cara Order →</button></div>`;
-        const safeTitle = String(b.title || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-        const safeCat = String(b.target_category || "Semua").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-        const safeCta = String(b.cta_text || "Belanja Sekarang").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-        return `<div class="min-w-full sm:min-w-[460px] snap-start rounded-2xl bg-gradient-to-r ${colors[i % colors.length]} p-5 text-white shadow-md flex flex-col justify-between"><div><span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2">${b.badge_text || "PROMO"}</span><h2 class="text-lg sm:text-xl font-extrabold leading-snug">${b.title || ""}</h2><p class="text-xs text-white/85 mt-1">${b.subtitle || ""}</p></div><button type="button" onclick="handleBannerAction('${safeTitle}', '${safeCat}', '${safeCta}')" class="self-start mt-4 bg-white text-slate-900 font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs transition active:scale-95">${b.cta_text || "Belanja Sekarang"} →</button></div>`;
-      }).join("");
-
-      const dots = document.getElementById("banner-dots");
-      if (dots) {
-        dots.innerHTML = list.map((_, i) => `<button type="button" onclick="goToBanner(${i})" class="banner-dot h-1.5 rounded-full transition-all ${i === 0 ? "w-5 bg-blue-600" : "w-1.5 bg-slate-300"}"></button>`).join("");
-      }
-
-      if (bannerCount > 1 && !window.__popifyBannerTimer) {
-        window.__popifyBannerTimer = setInterval(() => {
-          currentBannerIdx = (currentBannerIdx + 1) % bannerCount;
-          goToBanner(currentBannerIdx);
-        }, 4500);
-      }
-    }
-
-    function goToBanner(idx) {
-      const box = document.getElementById('banner-container');
-      const card = box.children[idx];
-      if (!card) return;
-      currentBannerIdx = idx;
-      box.scrollTo({ left: card.offsetLeft - box.offsetLeft, behavior: 'smooth' });
-      syncBannerDots(idx);
-    }
-
-    function updateBannerDots() {
-      const box = document.getElementById('banner-container');
-      if (!box.children.length) return;
-      const idx = Math.round(box.scrollLeft / box.children[0].offsetWidth);
-      currentBannerIdx = idx;
-      syncBannerDots(idx);
-    }
-
-    function syncBannerDots(activeIdx) {
-      document.querySelectorAll('.banner-dot').forEach((d, i) => {
-        d.className = `banner-dot h-1.5 rounded-full transition-all duration-300 ${i === activeIdx ? 'w-5 bg-blue-600' : 'w-1.5 bg-slate-300'}`;
-      });
-    }
-
-    function renderBestSellers() {
-      const best = allProducts.filter(p => p.is_bestseller).slice(0, 8);
-      document.getElementById('bestseller-strip').innerHTML = best.map(p => {
-        const variants = p.product_variants || [];
-        const minPrice = variants.length ? Math.min(...variants.map(v => v.sell_price)) : 0;
-        return `
-          <div onclick="openProductModal('${p.id}')" class="min-w-[145px] bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-2.5 cursor-pointer shrink-0 transition active:scale-95">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center overflow-hidden shrink-0">
-                ${getAppLogoHtml(p, 'w-8 h-8')}
-              </div>
-              <div class="min-w-0">
-                <div class="font-bold text-xs text-white truncate">${p.name}</div>
-                <div class="text-[11px] font-extrabold text-amber-300">${rp(minPrice)}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function setCategory(cat) {
-      currentCategory = cat;
-      document.querySelectorAll('.cat-pill').forEach(btn => {
-        const active = btn.dataset.cat === cat;
-        btn.className = active
-          ? 'cat-pill active px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shrink-0 transition shadow-sm'
-          : 'cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition';
-      });
-      renderProducts();
-    }
-
-    function renderProducts() {
-      const q = document.getElementById('search-input').value.toLowerCase().trim();
-      const sortMode = document.getElementById('sort-select').value;
-      let filtered = allProducts.filter(p => {
-        const matchCat = currentCategory === 'Semua' || p.category === currentCategory;
-        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.short_desc || '').toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      if (sortMode === 'cheapest') {
-        filtered = [...filtered].sort((a, b) => {
-          const minA = (a.product_variants || []).length ? Math.min(...a.product_variants.map(v => v.sell_price)) : 999999;
-          const minB = (b.product_variants || []).length ? Math.min(...b.product_variants.map(v => v.sell_price)) : 999999;
-          return minA - minB;
-        });
-      } else if (sortMode === 'bestseller') {
-        filtered = [...filtered].sort((a, b) => {
-          const soldA = (a.product_variants || []).reduce((s, v) => s + (v.sold_count || 0), 0);
-          const soldB = (b.product_variants || []).reduce((s, v) => s + (v.sold_count || 0), 0);
-          return soldB - soldA;
-        });
-      }
-
-      const grid = document.getElementById('product-grid');
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-sm">Produk tidak ditemukan.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map((p, idx) => {
-        const variants = p.product_variants || [];
-        const minPrice = variants.length ? Math.min(...variants.map(v => v.sell_price)) : 0;
-        const totalStock = variants.reduce((s, v) => s + ((v.stock <= 0 ? "Habis (0)" : v.stock) || 0), 0);
-        const totalSold = variants.reduce((s, v) => s + (v.sold_count || 0), 0);
-
-        return `
-          <div onclick="openProductModal('${p.id}')" style="animation-delay:${Math.min(idx * 25, 250)}ms" class="product-card fade-up group bg-white rounded-2xl p-3.5 border border-slate-200/80 hover:border-blue-400 card-shadow cursor-pointer flex flex-col justify-between">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
-                  ${getAppLogoHtml(p)}
-                </div>
-                ${p.badge ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 tracking-wide">${p.badge}</span>` : ''}
-              </div>
-              <h3 class="font-extrabold text-sm text-slate-900 mt-3 line-clamp-1">${p.name}</h3>
-              <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">${p.short_desc || ''}</p>
-            </div>
-
-            <div class="mt-3 pt-2.5 border-t border-slate-100">
-              <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
-                <span>${variants.length} Paket</span>
-                <span>${totalSold > 0 ? totalSold + ' terjual' : 'Ready'}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <div>
-                  <span class="text-[10px] text-slate-400 block leading-none">Mulai</span>
-                  <span class="font-extrabold text-sm text-blue-600">${rp(minPrice)}</span>
-                </div>
-                <span class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${totalStock > 0 ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">
-                  ${totalStock > 0 ? 'Pilih' : 'Cek'}
-                </span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openProductModal(productId) {
-      selectedProduct = allProducts.find(p => p.id === productId);
-      if (!selectedProduct) return;
-      const variants = selectedProduct.product_variants || [];
-      selectedVariant = variants.find(v => v.stock > 0) || variants[0] || null;
-
-      document.getElementById('modal-app-logo').innerHTML = getAppLogoHtml(selectedProduct);
-      document.getElementById('modal-app-cat').textContent = selectedProduct.category;
-      document.getElementById('modal-app-name').textContent = selectedProduct.name;
-      document.getElementById('modal-app-desc').textContent = selectedProduct.short_desc || '';
-
+    function openProductModal(id) {
+      const prod = products.find(p => String(p.id) === String(id));
+      if (!prod) return;
+      selectedProduct = prod;
+      selectedVariantIdx = 0;
+      document.getElementById("pm-category").textContent = prod.category || "Produk";
+      document.getElementById("pm-title").textContent = prod.name;
+      document.getElementById("pm-desc").textContent = prod.description || "";
       renderVariantOptions();
-      openModalEl('product-modal');
+      openEl("product-modal");
     }
-
-    function closeProductModal() { closeModalEl('product-modal'); }
+    function closeProductModal() { closeEl("product-modal"); }
 
     function renderVariantOptions() {
-      const variants = selectedProduct.product_variants || [];
-      document.getElementById('modal-variants-list').innerHTML = variants.map(v => {
-        const isSel = selectedVariant && selectedVariant.id === v.id;
-        return `
-          <button onclick="selectVariant('${v.id}')" class="w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between gap-2 ${isSel ? 'border-blue-600 bg-blue-50/70 shadow-xs' : 'border-slate-200 bg-white hover:border-slate-300'}">
-            <div>
-              <div class="font-bold text-xs text-slate-900">${v.name}</div>
-              <div class="text-[10px] text-slate-500 mt-0.5">${v.duration || ''} • Stok: <strong class="${v.stock > 0 ? 'text-emerald-600' : 'text-rose-500'}">${v.stock > 0 ? v.stock : 'Habis'}</strong></div>
-            </div>
-            <div class="font-extrabold text-xs text-blue-600 shrink-0">${rp(v.sell_price)}</div>
-          </button>
-        `;
-      }).join('');
-
-      if (selectedVariant) {
-        document.getElementById('vd-meta').textContent = `${selectedVariant.duration || '-'} (${selectedVariant.account_type || '-'})`;
-        document.getElementById('vd-warranty').textContent = selectedVariant.warranty || '-';
-        document.getElementById('vd-desc').textContent = selectedVariant.description || '-';
-        document.getElementById('vd-terms').textContent = '⚠️ Ketentuan: ' + (selectedVariant.terms || '-');
-        const wsRow = document.getElementById('vd-wholesale-row');
-        if (selectedVariant.wholesale_info) {
-          wsRow.classList.remove('hidden');
-          wsRow.classList.add('flex');
-          document.getElementById('vd-wholesale').textContent = selectedVariant.wholesale_info;
-        } else {
-          wsRow.classList.add('hidden');
-          wsRow.classList.remove('flex');
-        }
-        document.getElementById('modal-selected-price').textContent = rp(selectedVariant.sell_price);
-        const btn = document.getElementById('btn-add-cart');
-        btn.disabled = selectedVariant.stock <= 0;
-        btn.textContent = selectedVariant.stock > 0 ? '+ Tambah ke Keranjang' : 'Stok Sedang Habis';
-      }
+      const box = document.getElementById("pm-variants");
+      const vars = selectedProduct?.variants || [];
+      box.innerHTML = vars.map((v, i) => `
+        <button type="button" onclick="selectVariant(${i})" class="w-full text-left px-3 py-2 rounded-xl border text-xs flex items-center justify-between ${i === selectedVariantIdx ? "border-blue-600 bg-blue-50 font-bold" : "border-slate-200 bg-white"}">
+          <span>${v.label} <span class="text-slate-400 font-normal">(Stok: ${v.stock ?? "-"})</span></span>
+          <span>${formatRp(v.price)}</span>
+        </button>
+      `).join("");
+      const cur = vars[selectedVariantIdx] || { price: 0 };
+      document.getElementById("pm-price").textContent = formatRp(cur.price);
+      document.getElementById("pm-add-btn").onclick = () => addSelectedToCart();
     }
 
-    function selectVariant(vid) {
-      selectedVariant = (selectedProduct.product_variants || []).find(v => v.id === vid);
+    function selectVariant(i) {
+      selectedVariantIdx = i;
       renderVariantOptions();
     }
 
     function addSelectedToCart() {
-      if (!selectedVariant || selectedVariant.stock <= 0) return;
-      const existing = cart.find(c => c.variant_id === selectedVariant.id);
-      if (existing) existing.qty += 1;
-      else {
+      if (!selectedProduct) return;
+      const v = (selectedProduct.variants || [])[selectedVariantIdx] || { label: "Standar", price: 0 };
+      const key = `${selectedProduct.id}__${v.label}`;
+      const existing = cart.find(item => item.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
         cart.push({
-          product_name: selectedProduct.name,
-          variant_id: selectedVariant.id,
-          variant_name: selectedVariant.name,
-          price: selectedVariant.sell_price,
+          key,
+          productId: selectedProduct.id,
+          name: selectedProduct.name,
+          variant: v.label,
+          price: Number(v.price || 0),
           qty: 1
         });
       }
-      localStorage.setItem('popify_cart', JSON.stringify(cart));
-      updateCartBadge();
+      saveCart();
       closeProductModal();
       openCartModal();
     }
 
-    function updateCartBadge() {
-      const count = cart.reduce((s, c) => s + c.qty, 0);
-      const badge = document.getElementById('cart-count');
-      badge.textContent = count;
-      badge.classList.toggle('hidden', count === 0);
-    }
-
-    function renderPaymentMethods() {
-      document.getElementById('payment-methods-list').innerHTML = paymentMethods.map(pm => {
-        const active = selectedPayment && selectedPayment.id === pm.id;
-        return `
-          <button type="button" onclick="selectPaymentMethod('${pm.id}')" class="p-2.5 rounded-xl border text-left transition-all ${active ? 'border-blue-600 bg-blue-50 font-extrabold text-blue-900' : 'border-slate-200 bg-white text-slate-700 font-semibold'}">
-            <div class="text-xs">${pm.name}</div>
-            <div class="text-[10px] text-slate-400">${pm.type}</div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectPaymentMethod(id) {
-      selectedPayment = paymentMethods.find(p => p.id === id);
-      renderPaymentMethods();
-      if (!selectedPayment) return;
-      document.getElementById('payment-detail-card').classList.remove('hidden');
-      document.getElementById('pay-selected-name').textContent = selectedPayment.name;
-      document.getElementById('pay-selected-type').textContent = selectedPayment.type;
-      document.getElementById('pay-instructions').textContent = selectedPayment.instructions || '';
-
-      const qrisBox = document.getElementById('pay-qris-box');
-      const accBox = document.getElementById('pay-acc-box');
-      if (selectedPayment.qris_url) {
-        qrisBox.classList.remove('hidden');
-        document.getElementById('pay-qris-img').src = selectedPayment.qris_url;
-      } else {
-        qrisBox.classList.add('hidden');
-      }
-
-      if (selectedPayment.account_number && selectedPayment.account_number !== '-') {
-        accBox.classList.remove('hidden');
-        document.getElementById('pay-acc-number').textContent = selectedPayment.account_number;
-        document.getElementById('pay-acc-holder').textContent = 'a.n. ' + (selectedPayment.account_name || 'POPIFY.ID');
-      } else {
-        accBox.classList.add('hidden');
-      }
-    }
-
-    function copyAccNumber() {
-      if (!selectedPayment) return;
-      navigator.clipboard.writeText(selectedPayment.account_number);
-      alert('Nomor berhasil disalin: ' + selectedPayment.account_number);
-    }
-
-    function openCartModal() { renderCartItems(); openModalEl('cart-modal'); }
-    function closeCartModal() { closeModalEl('cart-modal'); }
-
-    function calculateTotals() {
-      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-      let wholesaleDisc = 0;
-      cart.forEach(c => {
-        if (c.qty >= 10) wholesaleDisc += Math.round(c.price * c.qty * 0.15);
-        else if (c.qty >= 5) wholesaleDisc += Math.round(c.price * c.qty * 0.10);
-      });
-      document.getElementById('wholesale-discount-note').classList.toggle('hidden', wholesaleDisc === 0);
-
-      let voucherDisc = 0;
-      if (appliedVoucher && subtotal >= (appliedVoucher.min_purchase || 0)) {
-        voucherDisc = appliedVoucher.discount_type === 'percent'
-          ? Math.round(subtotal * appliedVoucher.discount_value / 100)
-          : appliedVoucher.discount_value;
-      }
-      const discount = wholesaleDisc + voucherDisc;
-      const total = Math.max(0, subtotal - discount);
-      return { subtotal, discount, total };
-    }
-
-    function renderCartItems() {
-      const list = document.getElementById('cart-items-list');
-      if (!cart.length) {
-        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Keranjang masih kosong. Yuk pilih aplikasi dulu!</div>`;
-        document.getElementById('cart-subtotal').textContent = 'Rp0';
-        document.getElementById('cart-discount').textContent = '-Rp0';
-        document.getElementById('cart-total').textContent = 'Rp0';
-        return;
-      }
-
-      list.innerHTML = cart.map((item, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-          <div>
-            <div class="font-extrabold text-xs text-slate-900">${item.product_name}</div>
-            <div class="text-[11px] text-slate-500">${item.variant_name} • ${rp(item.price)}</div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="changeQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold text-xs">-</button>
-            <span class="text-xs font-extrabold">${item.qty}</span>
-            <button onclick="changeQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold text-xs">+</button>
-          </div>
-        </div>
-      `).join('');
-
-      const { subtotal, discount, total } = calculateTotals();
-      document.getElementById('cart-subtotal').textContent = rp(subtotal);
-      document.getElementById('cart-discount').textContent = '-' + rp(discount);
-      document.getElementById('cart-total').textContent = rp(total);
-    }
-
-    function changeQty(idx, delta) {
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      localStorage.setItem('popify_cart', JSON.stringify(cart));
+    function saveCart() {
+      localStorage.setItem("popify_cart", JSON.stringify(cart));
       updateCartBadge();
       renderCartItems();
     }
 
-    async function applyVoucher() {
-      const code = document.getElementById('voucher-input').value.trim().toUpperCase();
-      const msg = document.getElementById('voucher-msg');
-      if (!code) return;
-      const { data } = await db.from('vouchers').select('*').eq('code', code).eq('is_active', true).single();
-      msg.classList.remove('hidden');
-      if (!data) {
-        appliedVoucher = null;
-        msg.className = 'text-[11px] font-bold text-rose-600';
-        msg.textContent = 'Kode voucher tidak valid atau sudah nonaktif.';
-      } else {
-        appliedVoucher = data;
-        msg.className = 'text-[11px] font-bold text-emerald-600';
-        msg.textContent = `Voucher ${data.code} berhasil dipakai!`;
-      }
-      renderCartItems();
+    function updateCartBadge() {
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const badge = document.getElementById("cart-badge");
+      if (badge) badge.textContent = totalQty;
     }
 
-    async function notifyTelegram(orderCode, customer, items, total, payMethod, proofUrl) {
-      const token = storeSettings.telegram_bot_token;
-      const chatId = storeSettings.telegram_chat_id;
-      if (!token || !chatId) return;
-      const itemLines = items.map(i => `• ${i.product_name} (${i.variant_name}) x${i.qty}`).join('\n');
-      const caption = `🛎️ *ORDER BARU POPIFY.ID*\n\nKode: \`${orderCode}\`\nPembeli: ${customer}\nMetode: ${payMethod}\nTotal: *${rp(total)}*\n\n*Pesanan:*\n${itemLines}\n\nBukti Bayar: ${proofUrl}`;
-      try {
-        const res = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: chatId, photo: proofUrl, caption: caption, parse_mode: 'Markdown' })
-        });
-        if (!res.ok) {
-          await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: chatId, text: caption, parse_mode: 'Markdown' })
-          });
-        }
-      } catch (_e) {}
+    function openCartModal() { renderCartItems(); openEl("cart-modal"); }
+    function closeCartModal() { closeEl("cart-modal"); }
+
+    function changeCartQty(idx, delta) {
+      if (!cart[idx]) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      saveCart();
     }
 
-    async function submitOrder() {
-      if (!cart.length) return alert('Keranjang masih kosong.');
-      const customer = document.getElementById('checkout-customer').value.trim();
-      if (!customer) return alert('Isi nama / WhatsApp / email tujuan pengiriman terlebih dahulu.');
-      if (!selectedPayment) return alert('Pilih metode pembayaran terlebih dahulu.');
-      const fileInput = document.getElementById('proof-file-input');
-      if (!fileInput.files.length) return alert('Silakan upload foto bukti transfer terlebih dahulu.');
-
-      const btn = document.getElementById('btn-submit-order');
-      btn.disabled = true;
-      btn.textContent = '⏳ Mengunggah Bukti & Menyimpan Pesanan...';
-
-      try {
-        const file = fileInput.files[0];
-        const ext = file.name.split('.').pop();
-        const fileName = `proof_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-        const { error: upErr } = await db.storage.from('payment-proofs').upload(fileName, file);
-        if (upErr) throw upErr;
-
-        const { data: pubData } = db.storage.from('payment-proofs').getPublicUrl(fileName);
-        const proofUrl = pubData.publicUrl;
-        const { subtotal, discount, total } = calculateTotals();
-        const orderCode = 'POP-' + Math.floor(100000 + Math.random() * 900000);
-        const itemsSnapshot = [...cart];
-
-        const { error: ordErr } = await db.from('orders').insert({
-          order_code: orderCode,
-          user_id: currentUser ? currentUser.id : null,
-          customer_name: customer,
-          customer_email: currentUser ? currentUser.email : null,
-          items: itemsSnapshot,
-          subtotal,
-          discount,
-          total,
-          voucher_code: appliedVoucher ? appliedVoucher.code : null,
-          payment_method: selectedPayment.name,
-          proof_url: proofUrl,
-          status: 'Menunggu Verifikasi'
-        });
-        if (ordErr) throw ordErr;
-
-        await notifyTelegram(orderCode, customer, itemsSnapshot, total, selectedPayment.name, proofUrl);
-
-        const savedCodes = JSON.parse(localStorage.getItem('popify_order_codes') || '[]');
-        savedCodes.unshift(orderCode);
-        localStorage.setItem('popify_order_codes', JSON.stringify(savedCodes.slice(0, 20)));
-
-        cart = [];
-        localStorage.setItem('popify_cart', '[]');
-        updateCartBadge();
-        checkSavedOrderBadge();
-        closeCartModal();
-        openOrdersModal();
-      } catch (err) {
-        alert('Gagal mengirim pesanan: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '✅ Kirim Pesanan & Bukti Bayar';
-      }
-    }
-
-    function checkSavedOrderBadge() {
-      const saved = JSON.parse(localStorage.getItem('popify_order_codes') || '[]');
-      const badge = document.getElementById('order-badge');
-      if (badge) badge.classList.toggle('hidden', saved.length === 0 && !currentUser);
-    }
-
-    async function openOrdersModal() {
-      openModalEl('orders-modal');
-      await loadMyOrders();
-    }
-    function closeOrdersModal() { closeModalEl('orders-modal'); }
-
-    async function trackByCode() {
-      const code = document.getElementById('track-order-input').value.trim().toUpperCase();
-      if (!code) return loadMyOrders();
-      const box = document.getElementById('my-orders-list');
-      box.innerHTML = `<div class="text-center py-6 text-slate-400">Mencari kode ${code}...</div>`;
-      const { data } = await db.from('orders').select('*').eq('order_code', code);
-      renderOrderCards(data || []);
-    }
-
-    async function loadMyOrders() {
-      const box = document.getElementById('my-orders-list');
-      box.innerHTML = `<div class="text-center py-6 text-slate-400">Memuat riwayat pesanan...</div>`;
-      const savedCodes = JSON.parse(localStorage.getItem('popify_order_codes') || '[]');
-
-      let query = db.from('orders').select('*').order('created_at', { ascending: false }).limit(20);
-      if (currentUser) query = query.eq('user_id', currentUser.id);
-      else if (savedCodes.length) query = query.in('order_code', savedCodes);
-      else {
-        box.innerHTML = `<div class="text-center py-8 text-slate-400">Belum ada pesanan. Masukkan kode order di atas atau Masuk ke akunmu.</div>`;
+    function renderCartItems() {
+      const box = document.getElementById("cart-items");
+      if (!cart.length) {
+        box.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">Keranjang masih kosong.</div>`;
+        document.getElementById("cart-total").textContent = formatRp(0);
         return;
       }
-
-      const { data } = await query;
-      renderOrderCards(data || []);
+      let total = 0;
+      box.innerHTML = cart.map((item, idx) => {
+        const sub = item.price * item.qty;
+        total += sub;
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <div>
+              <div class="font-bold text-xs">${item.name}</div>
+              <div class="text-[11px] text-slate-500">${item.variant} • ${formatRp(item.price)}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg border bg-white font-bold">-</button>
+              <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+              <button onclick="changeCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg border bg-white font-bold">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("cart-total").textContent = formatRp(total);
     }
 
-    function copyOrderCode(code) {
-      navigator.clipboard.writeText(code);
-      alert('Kode order disalin: ' + code);
-    }
-
-    let cachedMyOrders = [];
-    let currentOrderStatusFilter = "all";
-
-    function isOrderCancelled(statusText) {
-      const st = String(statusText || "").toLowerCase();
-      return st.includes("tolak") || st.includes("batal");
-    }
-
-    function getStatusStage(statusText) {
-      const st = String(statusText || "").toLowerCase();
-      if (isOrderCancelled(st)) return 0;
-      if (st.includes("selesai") || st.includes("lunas")) return 3;
-      if (st.includes("proses")) return 2;
-      return 1;
-    }
-
-    function setOrderStatusFilter(filterKey) {
-      currentOrderStatusFilter = filterKey || "all";
-      document.querySelectorAll("#order-status-tabs button[data-st]").forEach(btn => {
-        const active = btn.getAttribute("data-st") === currentOrderStatusFilter;
-        btn.className = active
-          ? "px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0"
-          : "px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0";
+    function checkoutWhatsApp() {
+      if (!cart.length) return alert("Keranjang masih kosong.");
+      const buyer = (document.getElementById("buyer-name")?.value || "").trim();
+      let total = 0;
+      const lines = cart.map((item, i) => {
+        const sub = item.price * item.qty;
+        total += sub;
+        return `${i + 1}. ${item.name} (${item.variant}) x${item.qty} = ${formatRp(sub)}`;
       });
-      paintFilteredOrders();
+      const text = [
+        "Halo Admin POPIFY.ID, saya ingin memesan:",
+        buyer ? `Nama/Kontak: ${buyer}` : null,
+        ...lines,
+        `Total: ${formatRp(total)}`
+      ].filter(Boolean).join("\n");
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     }
 
-    function paintFilteredOrders() {
-      const box = document.getElementById("my-orders-list");
-      const wa = storeSettings.whatsapp_number || "6283185599953";
-      const filtered = cachedMyOrders.filter(o => {
-        if (currentOrderStatusFilter === "all") return true;
-        const cancelled = isOrderCancelled(o.status);
-        if (currentOrderStatusFilter === "dibatalkan") return cancelled;
-        if (cancelled) return false;
-        const stage = getStatusStage(o.status);
-        if (currentOrderStatusFilter === "terkirim") return stage === 1;
-        if (currentOrderStatusFilter === "diproses") return stage === 2;
-        if (currentOrderStatusFilter === "selesai") return stage === 3;
-        return true;
+    function openHelpModal() { openEl("help-modal"); }
+    function closeHelpModal() { closeEl("help-modal"); }
+    function openAuthModal() { openEl("auth-modal"); }
+    function closeAuthModal() { closeEl("auth-modal"); }
+    function openReviewModal() { openEl("review-modal"); }
+    function closeReviewModal() { closeEl("review-modal"); }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      if (!db || !db.auth) return alert("Layanan login belum aktif.");
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) return alert("Gagal masuk: " + error.message);
+      closeAuthModal();
+      alert("Berhasil masuk.");
+    }
+
+    async function handleReviewSubmit(e) {
+      e.preventDefault();
+      const payload = {
+        customer_name: document.getElementById("rev-name").value.trim(),
+        product_name: document.getElementById("rev-product").value.trim(),
+        comment: document.getElementById("rev-comment").value.trim()
+      };
+      reviews.unshift(payload);
+      renderReviews();
+      if (db && db.from) {
+        try { await db.from("reviews").insert([payload]); } catch (_) {}
+      }
+      e.target.reset();
+      closeReviewModal();
+    }
+
+    function renderCategories() {
+      const cats = ["Semua", ...new Set(products.map(p => p.category || "Lainnya"))];
+      const box = document.getElementById("category-tabs");
+      box.innerHTML = cats.map(cat => `
+        <button onclick="setCategory('${cat.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${cat === activeCategory ? "bg-blue-600 text-white" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"}">
+          ${cat}
+        </button>
+      `).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
+      const grid = document.getElementById("product-grid");
+      const filtered = products.filter(p => {
+        const matchCat = activeCategory === "Semua" || (p.category || "Lainnya") === activeCategory;
+        const matchQ = !q || (p.name || "").toLowerCase().includes(q) || (p.description || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
       });
 
       if (!filtered.length) {
-        box.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">Tidak ada pesanan pada status ini.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-500">Produk tidak ditemukan.</div>`;
         return;
       }
 
-      box.innerHTML = filtered.map(o => {
-        const stage = getStatusStage(o.status);
-        const isRejected = String(o.status || "").toLowerCase().includes("tolak");
-        const badgeColor = isRejected ? "bg-rose-100 text-rose-700"
-          : stage === 3 ? "bg-emerald-100 text-emerald-700"
-          : stage === 2 ? "bg-blue-100 text-blue-700"
-          : "bg-amber-100 text-amber-700";
-        const step1 = stage >= 1 ? "text-amber-700 font-extrabold" : "text-slate-400";
-        const step2 = stage >= 2 ? "text-blue-700 font-extrabold" : "text-slate-400";
-        const step3 = stage >= 3 ? "text-emerald-700 font-extrabold" : "text-slate-400";
-        const itemsText = (o.items || []).map(i => `${i.product_name} (${i.variant_name}) x${i.qty}`).join(", ");
-        const waMsg = encodeURIComponent(
-`Halo Admin POPIFY.ID, saya mau konfirmasi pembayaran & aktivasi pesanan berikut:
-
-• Kode Order: ${o.order_code}
-• Tujuan / Pembeli: ${o.customer_name || "-"}
-• Item: ${itemsText || "-"}
-• Total Bayar: ${rp(o.total)}
-• Pembayaran: ${o.payment_method || "-"}
-
-Mohon dicek ya Min, terima kasih!`
-        );
+      grid.innerHTML = filtered.map(p => {
+        const prices = (p.variants || []).map(v => Number(v.price || 0)).filter(n => n > 0);
+        const minPrice = prices.length ? Math.min(...prices) : 0;
         return `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
-                <span class="font-extrabold text-slate-900">${o.order_code}</span>
-                <button type="button" onclick="copyOrderCode('${o.order_code}')" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold text-slate-700">Salin</button>
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-blue-300 transition">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">${p.category || "Produk"}</span>
+              <h3 class="font-extrabold text-base mt-2">${p.name}</h3>
+              <p class="text-xs text-slate-600 mt-1 line-clamp-2">${p.description || ""}</p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <div>
+                <div class="text-[10px] text-slate-400">Mulai dari</div>
+                <div class="font-black text-sm text-slate-900">${formatRp(minPrice)}</div>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeColor}">${o.status}</span>
+              <button onclick="openProductModal('${String(p.id).replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition">
+                Pilih Paket
+              </button>
             </div>
-            <div class="grid grid-cols-3 gap-1 text-[10px] bg-white border border-slate-200/80 rounded-xl p-2 text-center">
-              <div class="${step1}">1. Terkirim</div>
-              <div class="${step2}">2. Diproses</div>
-              <div class="${step3}">3. Selesai</div>
-            </div>
-            <div class="text-slate-700 font-semibold text-xs">${itemsText}</div>
-            <div class="flex justify-between text-[11px] text-slate-500">
-              <span>Metode: <strong>${o.payment_method || "-"}</strong></span>
-              <span class="font-extrabold text-blue-600">${rp(o.total)}</span>
-            </div>
-            ${o.admin_note ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px]"><strong>Catatan / Akses Akun dari Admin:</strong><br/>${o.admin_note}</div>` : ""}
-            <a href="https://wa.me/${wa}?text=${waMsg}" target="_blank" class="block text-center py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-bold text-slate-700">💬 Konfirmasi ke WhatsApp Admin</a>
           </div>
         `;
       }).join("");
     }
 
-    function renderOrderCards(orders) {
-      const box = document.getElementById("my-orders-list");
-      cachedMyOrders = Array.isArray(orders) ? orders : [];
-      if (!cachedMyOrders.length) {
-        box.innerHTML = `<div class="text-center py-8 text-slate-400">Pesanan tidak ditemukan. Pastikan kode order benar.</div>`;
-        return;
-      }
-      paintFilteredOrders();
-    }
-
-    function renderReviews(reviews) {
-      document.getElementById('reviews-grid').innerHTML = reviews.map(r => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-amber-400 text-xs">★★★★★</span>
-              <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md truncate max-w-[140px]">${r.product_name || 'Member'}</span>
-            </div>
-            <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">"${r.comment}"</p>
-          </div>
-          <div class="mt-3 pt-2.5 border-t border-slate-100">
-            <div class="font-extrabold text-xs text-slate-900">${r.customer_name}</div>
-            <div class="text-[10px] text-slate-400">${r.role_label || 'Pelanggan Terverifikasi'}</div>
-          </div>
+    function renderReviews() {
+      const box = document.getElementById("reviews-list");
+      box.innerHTML = reviews.slice(0, 6).map(r => `
+        <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <div class="font-bold text-xs">${r.customer_name || "Pelanggan"} <span class="text-blue-600 font-normal">• ${r.product_name || ""}</span></div>
+          <p class="text-xs text-slate-600 mt-1">"${r.comment || ""}"</p>
         </div>
-      `).join('');
+      `).join("");
     }
 
-    function switchFaqTab(tab) {
-      currentFaqTab = tab;
-      document.getElementById('faq-tab-UMUM').className = tab === 'UMUM'
-        ? 'py-2.5 rounded-xl text-xs font-extrabold tracking-wide bg-slate-900 text-white shadow transition'
-        : 'py-2.5 rounded-xl text-xs font-extrabold tracking-wide text-slate-600 transition';
-      document.getElementById('faq-tab-LANGGANAN').className = tab === 'LANGGANAN'
-        ? 'py-2.5 rounded-xl text-xs font-extrabold tracking-wide bg-slate-900 text-white shadow transition'
-        : 'py-2.5 rounded-xl text-xs font-extrabold tracking-wide text-slate-600 transition';
-      renderFaqs();
-    }
+    async function initApp() {
+      const waUrl = `https://wa.me/${WA_NUMBER}`;
+      const heroWa = document.getElementById("hero-wa-btn");
+      const helpWa = document.getElementById("help-wa-link");
+      if (heroWa) heroWa.href = waUrl;
+      if (helpWa) helpWa.href = waUrl;
 
-    function renderFaqs() {
-      const list = allFaqs.filter(f => f.category === currentFaqTab);
-      document.getElementById('faq-list').innerHTML = list.map((f, idx) => `
-        <div class="bg-slate-900 text-white rounded-2xl overflow-hidden border border-slate-800 transition">
-          <button onclick="toggleFaqItem(${idx})" class="w-full p-4 text-left flex items-center justify-between gap-3 font-bold text-xs sm:text-sm">
-            <span>${f.question}</span>
-            <span id="faq-icon-${idx}" class="text-slate-400 transition-transform duration-200">⌄</span>
-          </button>
-          <div id="faq-ans-${idx}" class="hidden px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-slate-800 pt-3">
-            ${f.answer}
-          </div>
-        </div>
-      `).join('');
-    }
+      updateCartBadge();
+      renderCategories();
+      renderProducts();
+      renderReviews();
 
-    function toggleFaqItem(idx) {
-      const ans = document.getElementById('faq-ans-' + idx);
-      const icon = document.getElementById('faq-icon-' + idx);
-      ans.classList.toggle('hidden');
-      icon.style.transform = ans.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
-    }
-
-    function toggleHelpPopup() { document.getElementById('help-popup').classList.toggle('is-open'); }
-
-        function closeAccountSettingsModal() { closeModalEl("account-settings-modal"); }
-
-    function saveAccountSettings() {
-      const n = (document.getElementById("acct-default-name")?.value || "").trim();
-      const t = (document.getElementById("acct-default-target")?.value || "").trim();
-      localStorage.setItem("popify_acct_prefs", JSON.stringify({ name: n, target: t }));
-      if (document.getElementById("sep-buyer-name") && n) document.getElementById("sep-buyer-name").value = n;
-      if (document.getElementById("sep-send-target") && t) document.getElementById("sep-send-target").value = t;
-      alert("Pengaturan profil berhasil disimpan.");
-      closeAccountSettingsModal();
-    }
-
-      try { if (db?.auth?.signOut) await db.auth.signOut(); } catch (_) {}
-let liveChatPollTimer = null;
-
-    function getChatThreadId() {
-      if (typeof currentUser !== "undefined" && currentUser?.id) return "user_" + currentUser.id;
-      let tid = localStorage.getItem("popify_chat_thread_id");
-      if (!tid) {
-        tid = "guest_" + Math.random().toString(36).slice(2, 10);
-        localStorage.setItem("popify_chat_thread_id", tid);
-      }
-      return tid;
-    }
-
-        function closeBantuanChoicesModal() { closeModalEl("bantuan-choices-modal"); }
-    function openBantuanChoicesModal() {
-      document.querySelectorAll("div.fixed").forEach(el => {
-        if (el.id !== "bantuan-choices-modal" && !el.closest("#bantuan-choices-modal") && !el.closest("nav")) {
-          const txt = (el.innerText || "").toLowerCase();
-          if (txt.includes("bantuan") || txt.includes("layanan") || txt.includes("08.00") || txt.includes("senin")) {
-            el.style.display = "none";
-            el.classList.add("hidden");
+      if (db && db.from) {
+        try {
+          const { data: dbProds, error } = await db.from("products").select("*");
+          if (!error && Array.isArray(dbProds) && dbProds.length) {
+            products = dbProds.map(row => ({
+              ...row,
+              variants: Array.isArray(row.variants) && row.variants.length
+                ? row.variants
+                : [{ label: "Standar", price: Number(row.price || 0), stock: Number(row.stock ?? 10) }]
+            }));
+            renderCategories();
+            renderProducts();
           }
-        }
-      });
-      setTimeout(() => {
-        document.querySelectorAll("div.fixed").forEach(el => {
-          if (el.id !== "bantuan-choices-modal" && !el.closest("#bantuan-choices-modal") && !el.closest("nav")) {
-            const txt = (el.innerText || "").toLowerCase();
-            if (txt.includes("bantuan") || txt.includes("layanan") || txt.includes("08.00") || txt.includes("senin")) {
-              el.style.display = "none";
-              el.classList.add("hidden");
-            }
+        } catch (_) {}
+
+        try {
+          const { data: dbRevs, error } = await db.from("reviews").select("*").limit(6);
+          if (!error && Array.isArray(dbRevs) && dbRevs.length) {
+            reviews = dbRevs;
+            renderReviews();
           }
-        });
-      }, 60);
-      const waEl = document.getElementById("bantuan-wa-link");
-      if (waEl && typeof storeSettings !== "undefined" && storeSettings?.whatsapp_number) {
-        waEl.href = `https://wa.me/${storeSettings.whatsapp_number}?text=${encodeURIComponent("Halo Admin POPIFY.ID, saya butuh bantuan.")}`;
-      }
-      openModalEl("bantuan-choices-modal");
-    }
-
-    function openLiveChatModal() {
-      openModalEl("live-chat-modal");
-      loadLiveChatMessages();
-      if (liveChatPollTimer) clearInterval(liveChatPollTimer);
-      liveChatPollTimer = setInterval(loadLiveChatMessages, 4000);
-    }
-
-    function closeLiveChatModal() {
-      if (liveChatPollTimer) {
-        clearInterval(liveChatPollTimer);
-        liveChatPollTimer = null;
-      }
-      closeModalEl("live-chat-modal");
-    }
-
-    function renderChatBubbles(rows) {
-      const box = document.getElementById("chat-messages-box");
-      if (!box) return;
-      const list = Array.isArray(rows) ? rows : [];
-      if (!list.length) {
-        box.innerHTML = `<div class="bg-white border border-slate-200/80 rounded-2xl p-3 text-[11px] text-slate-600">Halo! Selamat datang di <strong>POPIFY.ID</strong>. Silakan tulis pertanyaan atau pilih tombol cepat di atas untuk mulai chat dengan admin.</div>`;
-        return;
-      }
-      box.innerHTML = list.map(m => {
-        const isAdmin = String(m.sender || "").toLowerCase() === "admin";
-        const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
-        const safeText = String(m.message || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        if (isAdmin) {
-          return `<div class="flex justify-start"><div class="max-w-[82%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 text-slate-800 shadow-2xs"><div class="text-[10px] font-extrabold text-blue-600 mb-0.5">Admin POPIFY.ID</div><div class="leading-relaxed">${safeText}</div><div class="text-[9px] text-slate-400 mt-1 text-right">${timeStr}</div></div></div>`;
-        }
-        return `<div class="flex justify-end"><div class="max-w-[82%] bg-blue-600 text-white rounded-2xl rounded-tr-sm px-3 py-2 shadow-2xs"><div class="leading-relaxed">${safeText}</div><div class="text-[9px] text-blue-100 mt-1 text-right">${timeStr}</div></div></div>`;
-      }).join("");
-      box.scrollTop = box.scrollHeight;
-    }
-
-    async function loadLiveChatMessages() {
-      const tid = getChatThreadId();
-      const localKey = "popify_chat_" + tid;
-      const localRows = JSON.parse(localStorage.getItem(localKey) || "[]");
-      try {
-        if (typeof db !== "undefined" && db?.from) {
-          const { data, error } = await db.from("chat_messages").select("*").eq("thread_id", tid).order("created_at", { ascending: true }).limit(60);
-          if (!error && Array.isArray(data)) {
-            renderChatBubbles(data.length ? data : localRows);
-            return;
-          }
-        }
-      } catch (_) {}
-      renderChatBubbles(localRows);
-      setTimeout(() => runAutoResponder(clean, tid, localKey), 350);
-    }
-
-    function runAutoResponder(userText, tid, localKey) {
-      const q = String(userText || "").toLowerCase().trim();
-      const tokens = q.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
-      const isGreeting = tokens.some(t => ["halo","hai","hi","p","min","admin","pagi","siang","sore","malam","permisi","assalamualaikum","gan","kak"].includes(t));
-      let reply = null;
-      let actionType = null;
-
-      if (q.includes("pesanan") || q.includes("order") || q.includes("status") || q.includes("lacak") || q.includes("akun") || q.includes("kirim")) {
-        reply = "Untuk cek status pesanan atau detail akun yang sudah dikirim, kamu bisa buka menu Pesanan Saya lalu cari pakai Kode Order kamu (contoh: POPIFY-XXXX). Kalau belum ketemu atau butuh bantuan lanjutan, klik tombol Chat dengan Admin di bawah ya.";
-        actionType = "orders";
-      } else if (q.includes("bayar") || q.includes("bukti") || q.includes("qris") || q.includes("transfer") || q.includes("voucher")) {
-        reply = "Pastikan kamu sudah memilih metode pembayaran, mengunggah bukti transfer saat checkout, dan menyimpan Kode Order. Jika sudah bayar tapi status belum berubah, klik Chat dengan Admin agar segera dicek.";
-        actionType = "agent";
-      } else if (q.includes("garansi") || q.includes("stok") || q.includes("promo") || q.includes("harga")) {
-        reply = "Detail paket, durasi, dan garansi tersedia pada tiap kartu produk di katalog POPIFY.ID. Jika ingin memastikan stok tertentu atau kendala akun, klik Chat dengan Admin ya.";
-        actionType = "agent";
-      } else if (isGreeting || q.length <= 4) {
-        reply = "Halo! Ada yang bisa dibantu di POPIFY.ID? Kamu bisa tanya soal pesanan, pembayaran, garansi, atau klik tombol Pesanan Saya / Chat dengan Admin di bawah.";
-        actionType = "orders";
-      }
-
-      if (!reply) return;
-
-      const botMsg = {
-        thread_id: tid,
-        sender: "admin",
-        message: reply + (actionType === "orders" ? " [Gunakan tombol Cek Pesanan Saya di atas]" : " [Klik Chat dengan Admin jika belum selesai]"),
-        created_at: new Date().toISOString()
-      };
-      const rows = JSON.parse(localStorage.getItem(localKey) || "[]");
-      rows.push(botMsg);
-      localStorage.setItem(localKey, JSON.stringify(rows.slice(-60)));
-      renderChatBubbles(rows);
-    }
-
-    function requestLiveAgentEscalation() {
-      const tid = getChatThreadId();
-      const localKey = "popify_chat_" + tid;
-      const wa = (typeof storeSettings !== "undefined" && storeSettings?.whatsapp_number) ? storeSettings.whatsapp_number : "6283185599953";
-      const rows = JSON.parse(localStorage.getItem(localKey) || "[]");
-      rows.push({
-        thread_id: tid,
-        sender: "customer",
-        message: "Saya ingin terhubung langsung dengan Admin / Live Agent.",
-        created_at: new Date().toISOString()
-      });
-      rows.push({
-        thread_id: tid,
-        sender: "admin",
-        message: "Permintaan Live Agent tercatat! Silakan tulis detail kendala atau kode order kamu di kolom pesan di bawah, atau klik tombol WA jika ingin chat langsung ke WhatsApp admin.",
-        created_at: new Date().toISOString()
-      });
-      localStorage.setItem(localKey, JSON.stringify(rows.slice(-60)));
-      renderChatBubbles(rows);
-      try {
-        if (typeof db !== "undefined" && db?.from) {
-          db.from("chat_messages").insert([{ thread_id: tid, sender: "customer", message: "[Request Live Agent] Butuh bantuan admin langsung." }]);
-        }
-      } catch (_) {}
-      const box = document.getElementById("chat-messages-box");
-      if (box) {
-        const waBtn = document.createElement("div");
-        waBtn.className = "pt-1";
-        waBtn.innerHTML = `<a href="https://wa.me/${wa}?text=${encodeURIComponent("Halo Admin POPIFY.ID, saya butuh bantuan lanjutan dari Live Chat web.")}" target="_blank" class="block text-center py-2 px-3 rounded-xl bg-emerald-600 text-white font-extrabold text-[11px]">💬 Buka WhatsApp Admin (${wa})</a>`;
-        box.appendChild(waBtn);
-        box.scrollTop = box.scrollHeight;
+        } catch (_) {}
       }
     }
 
-    async function sendChatText(text) {
-      const clean = String(text || "").trim();
-      if (!clean) return;
-      const tid = getChatThreadId();
-      const localKey = "popify_chat_" + tid;
-      const nowIso = new Date().toISOString();
-      const msgObj = { thread_id: tid, sender: "customer", message: clean, created_at: nowIso };
-
-      const localRows = JSON.parse(localStorage.getItem(localKey) || "[]");
-      localRows.push(msgObj);
-      localStorage.setItem(localKey, JSON.stringify(localRows.slice(-60)));
-      renderChatBubbles(localRows);
-
-      try {
-        if (typeof db !== "undefined" && db?.from) {
-          await db.from("chat_messages").insert([{ thread_id: tid, sender: "customer", message: clean }]);
-        }
-      } catch (_) {}
-    }
-
-    function sendQuickChat(text) {
-      sendChatText(text);
-    }
-
-    function submitLiveChatMessage(e) {
-      e.preventDefault();
-      const inp = document.getElementById("chat-message-input");
-      if (!inp) return;
-      const val = inp.value.trim();
-      if (!val) return;
-      inp.value = "";
-      sendChatText(val);
-    }
-
-    function openAccountSettingsModal() {
-      const prefs = JSON.parse(localStorage.getItem("popify_acct_prefs") || "{}");
-      const emailTxt = currentUser?.email || "Akun Terdaftar";
-      const em = document.getElementById("acct-user-email");
-      const av = document.getElementById("acct-avatar-badge");
-      const waLink = document.getElementById("acct-wa-quick");
-      if (em) em.textContent = emailTxt;
-      if (av) av.textContent = (prefs.name || emailTxt || "P").trim().charAt(0).toUpperCase();
-      if (waLink && typeof storeSettings !== "undefined" && storeSettings?.whatsapp_number) {
-        waLink.href = `https://wa.me/${storeSettings.whatsapp_number}?text=${encodeURIComponent("Halo Admin POPIFY.ID, saya butuh bantuan.")}`;
-      }
-      if (document.getElementById("acct-default-name")) document.getElementById("acct-default-name").value = prefs.name || "";
-      if (document.getElementById("acct-default-target")) document.getElementById("acct-default-target").value = prefs.target || "";
-      openModalEl("account-settings-modal");
-    }
-    function __unused_openAccountSettingsModal() {
-      const prefs = JSON.parse(localStorage.getItem("popify_acct_prefs") || "{}");
-      const em = document.getElementById("acct-user-email");
-      if (em) em.textContent = currentUser?.email || "Akun Terdaftar";
-      if (document.getElementById("acct-default-name")) document.getElementById("acct-default-name").value = prefs.name || "";
-      if (document.getElementById("acct-default-target")) document.getElementById("acct-default-target").value = prefs.target || "";
-      openModalEl("account-settings-modal");
-    }
-
-    function handleAccountNavClick() {
-      if (typeof currentUser !== "undefined" && currentUser) {
-        openAccountSettingsModal();
-      } else {
-        openAuthModal("login");
-      }
-    }
-
-    function openAuthModal(mode) { switchAuthTab(mode); openModalEl('auth-modal'); }
-    function closeAuthModal() { closeModalEl('auth-modal'); }
-
-    function switchAuthTab(mode) {
-      authMode = mode;
-      document.getElementById('auth-modal-title').textContent = mode === 'login' ? 'Masuk ke POPIFY.ID' : 'Daftar Akun POPIFY.ID';
-      document.getElementById('auth-name-wrap').classList.toggle('hidden', mode === 'login');
-      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Masuk Sekarang' : 'Daftar & Masuk';
-      document.getElementById('tab-auth-login').className = mode === 'login' ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition' : 'py-2 rounded-lg text-slate-500 transition';
-      document.getElementById('tab-auth-register').className = mode === 'register' ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition' : 'py-2 rounded-lg text-slate-500 transition';
-    }
-
-    async function handleAuthSubmit(e) {
-      e.preventDefault();
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const name = document.getElementById('auth-name').value.trim();
-      const btn = document.getElementById('auth-submit-btn');
-      btn.disabled = true;
-
-      try {
-        if (authMode === 'register') {
-          const { error } = await db.auth.signUp({ email, password, options: { data: { full_name: name || email.split('@')[0] } } });
-          if (error) throw error;
-          alert('Pendaftaran berhasil! Selamat datang di POPIFY.ID.');
-        } else {
-          const { error } = await db.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-        }
-        closeAuthModal();
-      } catch (err) {
-        alert(err.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function logoutUser() { await db.auth.signOut(); alert('Berhasil keluar dari akun.'); }
-    function openReviewModal() { openModalEl('review-modal'); }
-    function closeReviewModal() { closeModalEl('review-modal'); }
-
-    async function submitReview(e) {
-      e.preventDefault();
-      const payload = {
-        customer_name: document.getElementById('rev-name').value.trim(),
-        role_label: document.getElementById('rev-role').value.trim() || 'Pelanggan POPIFY.ID',
-        product_name: document.getElementById('rev-product').value.trim() || 'Aplikasi Premium',
-        comment: document.getElementById('rev-comment').value.trim(),
-        rating: 5,
-        is_visible: true
-      };
-      const { error } = await db.from('reviews').insert(payload);
-      if (error) return alert('Gagal mengirim ulasan: ' + error.message);
-      closeReviewModal();
-      alert('Terima kasih! Ulasan kamu sudah tampil.');
-      const { data } = await db.from('reviews').select('*').eq('is_visible', true).order('created_at', { ascending: false }).limit(6);
-      renderReviews(data || []);
-    }
-
-    initApp();
+    window.addEventListener("DOMContentLoaded", initApp);
   </script>
-<section id="cara-order-section" class="max-w-5xl mx-auto px-4 my-6">
-      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="font-extrabold text-sm sm:text-base text-slate-900">📌 Cara Order di POPIFY.ID</h2>
-            <p class="text-[11px] text-slate-500">Ikuti 4 langkah singkat berikut agar pesanan cepat diproses.</p>
-          </div>
-          <span class="text-[10px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full shrink-0">Cepat & Aman</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div class="font-extrabold text-blue-600 mb-1">1. Pilih Produk & Paket</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">Pilih aplikasi, tentukan paket atau durasi yang diinginkan, lalu masukkan ke keranjang.</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div class="font-extrabold text-blue-600 mb-1">2. Bayar & Upload Bukti</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">Gunakan voucher jika ada, bayar via QRIS, e-wallet, atau bank, lalu unggah screenshot bukti bayar.</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div class="font-extrabold text-blue-600 mb-1">3. Notif & Konfirmasi</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">Pesanan langsung tercatat otomatis. Chat WA admin bersifat opsional jika butuh konfirmasi tambahan.</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
-            <div class="font-extrabold text-blue-600 mb-1">4. Terima Akun & Cek Status</div>
-            <p class="text-[11px] text-slate-600 leading-relaxed">Simpan kode order lalu cek status dan detail akun di menu Pesanan Saya atau pesan dari admin.</p>
-          </div>
-        </div>
-      </div>
-    </section>
 </body>
 </html>
