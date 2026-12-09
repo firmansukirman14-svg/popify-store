@@ -1076,13 +1076,13 @@
                 <span>${variants.length} Paket</span>
                 <span>${totalSold > 0 ? totalSold + ' terjual' : 'Ready'}</span>
               </div>
-              <div class="flex items-center justify-between">
+              <div class="flex items-end justify-between gap-2">
                 <div>
-                  <span class="text-[10px] text-slate-400 block leading-none">Mulai</span>
-                  <span class="font-extrabold text-sm text-blue-600">${rp(minPrice)}</span>
+                  <span class="text-[10px] text-slate-400 block leading-none mb-0.5">Mulai</span>
+                  <span class="font-extrabold text-sm text-blue-600 leading-none">${rp(minPrice)}</span>
                 </div>
-                <span class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${totalStock > 0 ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">
-                  ${totalStock > 0 ? 'Pilih' : 'Cek'}
+                <span class="px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${totalStock > 0 ? 'bg-blue-600 text-white' : 'bg-blue-50 text-blue-700 border border-blue-200'}">
+                  Pilih
                 </span>
               </div>
             </div>
