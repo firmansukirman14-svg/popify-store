@@ -1597,11 +1597,7 @@ Mohon dicek ya Min, terima kasih!`
       closeAccountSettingsModal();
     }
 
-      try { if (db?.auth?.signOut) await db.auth.signOut(); } catch (_) {}
-      if (typeof setLoggedOutUser === "function") setLoggedOutUser();
-      closeAccountSettingsModal();
-      alert("Anda telah keluar dari akun.");
-    }
+
 
         let liveChatPollTimer = null;
 
