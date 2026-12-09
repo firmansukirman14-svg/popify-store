@@ -508,7 +508,7 @@
         <button onclick="trackByCode()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Lacak</button>
       </div>
 
-      <div id="order-status-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2 text-[11px] font-extrabold"><button type="button" data-st="all" onclick="setOrderStatusFilter('all')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0">Semua</button><button type="button" data-st="terkirim" onclick="setOrderStatusFilter('terkirim')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Terkirim</button><button type="button" data-st="diproses" onclick="setOrderStatusFilter('diproses')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Diproses</button><button type="button" data-st="selesai" onclick="setOrderStatusFilter('selesai')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Selesai</button></div><div id="my-orders-list" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+      <div id="order-status-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2 text-[11px] font-extrabold"><button type="button" data-st="all" onclick="setOrderStatusFilter('all')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0">Semua</button><button type="button" data-st="terkirim" onclick="setOrderStatusFilter('terkirim')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Terkirim</button><button type="button" data-st="diproses" onclick="setOrderStatusFilter('diproses')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Diproses</button><button type="button" data-st="selesai" onclick="setOrderStatusFilter('selesai')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Selesai</button><button type="button" data-st="dibatalkan" onclick="setOrderStatusFilter('dibatalkan')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Dibatalkan</button></div><div id="my-orders-list" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
     </div>
   </div>
 
@@ -1350,8 +1350,14 @@
     let cachedMyOrders = [];
     let currentOrderStatusFilter = "all";
 
+    function isOrderCancelled(statusText) {
+      const st = String(statusText || "").toLowerCase();
+      return st.includes("tolak") || st.includes("batal");
+    }
+
     function getStatusStage(statusText) {
       const st = String(statusText || "").toLowerCase();
+      if (isOrderCancelled(st)) return 0;
       if (st.includes("selesai") || st.includes("lunas")) return 3;
       if (st.includes("proses")) return 2;
       return 1;
@@ -1373,6 +1379,9 @@
       const wa = storeSettings.whatsapp_number || "6283185599953";
       const filtered = cachedMyOrders.filter(o => {
         if (currentOrderStatusFilter === "all") return true;
+        const cancelled = isOrderCancelled(o.status);
+        if (currentOrderStatusFilter === "dibatalkan") return cancelled;
+        if (cancelled) return false;
         const stage = getStatusStage(o.status);
         if (currentOrderStatusFilter === "terkirim") return stage === 1;
         if (currentOrderStatusFilter === "diproses") return stage === 2;
