@@ -513,6 +513,38 @@
   </div>
 
   <!-- MODAL 4: MASUK / DAFTAR AKUN -->
+  <div id="live-chat-modal" onclick="closeLiveChatModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
+      <div class="px-4 py-3.5 text-white flex items-center justify-between gap-3 shrink-0" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center font-extrabold text-sm shrink-0">💬</div>
+          <div class="min-w-0">
+            <h3 class="font-extrabold text-sm leading-tight truncate">Live Chat POPIFY.ID</h3>
+            <p class="text-[10px] text-emerald-200 font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              <span>Admin Online • Balas via Web &amp; WA</span>
+            </p>
+          </div>
+        </div>
+        <button type="button" onclick="closeLiveChatModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="px-3 py-2 bg-slate-50 border-b border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" onclick="sendQuickChat('Halo Min, mau tanya status pesanan saya.')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 shrink-0">📦 Tanya Status</button>
+        <button type="button" onclick="sendQuickChat('Halo Min, saya sudah upload bukti pembayaran.')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 shrink-0">🧾 Sudah Bayar</button>
+        <button type="button" onclick="sendQuickChat('Halo Min, info stok & garansi akun dong.')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 shrink-0">🛡️ Info Garansi</button>
+      </div>
+
+      <div id="chat-messages-box" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-100/70 text-xs">
+        <div class="text-center text-[11px] text-slate-400 py-4">Memuat percakapan...</div>
+      </div>
+
+      <form onsubmit="submitLiveChatMessage(event)" class="p-2.5 bg-white border-t border-slate-200/80 flex items-center gap-2 shrink-0">
+        <input type="text" id="chat-message-input" placeholder="Tulis pesan ke admin..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs focus:outline-none focus:bg-white focus:border-blue-500" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shrink-0">Kirim</button>
+      </form>
+    </div>
+  </div>
   <div id="account-settings-modal" onclick="closeAccountSettingsModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
       <div class="p-4 text-white flex items-center justify-between gap-3" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);">
@@ -1538,6 +1570,103 @@ Mohon dicek ya Min, terima kasih!`
       if (typeof setLoggedOutUser === "function") setLoggedOutUser();
       closeAccountSettingsModal();
       alert("Anda telah keluar dari akun.");
+    }
+
+        let liveChatPollTimer = null;
+
+    function getChatThreadId() {
+      if (typeof currentUser !== "undefined" && currentUser?.id) return "user_" + currentUser.id;
+      let tid = localStorage.getItem("popify_chat_thread_id");
+      if (!tid) {
+        tid = "guest_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("popify_chat_thread_id", tid);
+      }
+      return tid;
+    }
+
+    function openLiveChatModal() {
+      openModalEl("live-chat-modal");
+      loadLiveChatMessages();
+      if (liveChatPollTimer) clearInterval(liveChatPollTimer);
+      liveChatPollTimer = setInterval(loadLiveChatMessages, 4000);
+    }
+
+    function closeLiveChatModal() {
+      if (liveChatPollTimer) {
+        clearInterval(liveChatPollTimer);
+        liveChatPollTimer = null;
+      }
+      closeModalEl("live-chat-modal");
+    }
+
+    function renderChatBubbles(rows) {
+      const box = document.getElementById("chat-messages-box");
+      if (!box) return;
+      const list = Array.isArray(rows) ? rows : [];
+      if (!list.length) {
+        box.innerHTML = `<div class="bg-white border border-slate-200/80 rounded-2xl p-3 text-[11px] text-slate-600">Halo! Selamat datang di <strong>POPIFY.ID</strong>. Silakan tulis pertanyaan atau pilih tombol cepat di atas untuk mulai chat dengan admin.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(m => {
+        const isAdmin = String(m.sender || "").toLowerCase() === "admin";
+        const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+        const safeText = String(m.message || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        if (isAdmin) {
+          return `<div class="flex justify-start"><div class="max-w-[82%] bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 text-slate-800 shadow-2xs"><div class="text-[10px] font-extrabold text-blue-600 mb-0.5">Admin POPIFY.ID</div><div class="leading-relaxed">${safeText}</div><div class="text-[9px] text-slate-400 mt-1 text-right">${timeStr}</div></div></div>`;
+        }
+        return `<div class="flex justify-end"><div class="max-w-[82%] bg-blue-600 text-white rounded-2xl rounded-tr-sm px-3 py-2 shadow-2xs"><div class="leading-relaxed">${safeText}</div><div class="text-[9px] text-blue-100 mt-1 text-right">${timeStr}</div></div></div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function loadLiveChatMessages() {
+      const tid = getChatThreadId();
+      const localKey = "popify_chat_" + tid;
+      const localRows = JSON.parse(localStorage.getItem(localKey) || "[]");
+      try {
+        if (typeof db !== "undefined" && db?.from) {
+          const { data, error } = await db.from("chat_messages").select("*").eq("thread_id", tid).order("created_at", { ascending: true }).limit(60);
+          if (!error && Array.isArray(data)) {
+            renderChatBubbles(data.length ? data : localRows);
+            return;
+          }
+        }
+      } catch (_) {}
+      renderChatBubbles(localRows);
+    }
+
+    async function sendChatText(text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      const tid = getChatThreadId();
+      const localKey = "popify_chat_" + tid;
+      const nowIso = new Date().toISOString();
+      const msgObj = { thread_id: tid, sender: "customer", message: clean, created_at: nowIso };
+
+      const localRows = JSON.parse(localStorage.getItem(localKey) || "[]");
+      localRows.push(msgObj);
+      localStorage.setItem(localKey, JSON.stringify(localRows.slice(-60)));
+      renderChatBubbles(localRows);
+
+      try {
+        if (typeof db !== "undefined" && db?.from) {
+          await db.from("chat_messages").insert([{ thread_id: tid, sender: "customer", message: clean }]);
+        }
+      } catch (_) {}
+    }
+
+    function sendQuickChat(text) {
+      sendChatText(text);
+    }
+
+    function submitLiveChatMessage(e) {
+      e.preventDefault();
+      const inp = document.getElementById("chat-message-input");
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      sendChatText(val);
     }
 
     function openAccountSettingsModal() {
