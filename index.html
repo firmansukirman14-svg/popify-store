@@ -355,7 +355,7 @@
       <span class="text-base leading-none mb-1">💬</span>
       <span>Bantuan</span>
     </button>
-    <button onclick="currentUser ? openOrdersModal() : openAuthModal('login')" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
+    <button onclick="openAuthModal('login')" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
       <span class="text-base leading-none mb-1">👤</span>
       <span id="bottom-auth-label">Akun</span>
     </button>
@@ -501,7 +501,7 @@
         <button onclick="trackByCode()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Lacak</button>
       </div>
 
-      <div id="my-orders-list" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+      <div id="order-status-tabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-2 text-[11px] font-extrabold"><button type="button" data-st="all" onclick="setOrderStatusFilter('all')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0">Semua</button><button type="button" data-st="terkirim" onclick="setOrderStatusFilter('terkirim')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Terkirim</button><button type="button" data-st="diproses" onclick="setOrderStatusFilter('diproses')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Diproses</button><button type="button" data-st="selesai" onclick="setOrderStatusFilter('selesai')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0">Selesai</button></div><div id="my-orders-list" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
     </div>
   </div>
 
@@ -1296,19 +1296,55 @@
       alert('Kode order disalin: ' + code);
     }
 
-    function renderOrderCards(orders) {
-      const box = document.getElementById('my-orders-list');
-      const wa = storeSettings.whatsapp_number || '6283185599953';
-      if (!orders.length) {
-        box.innerHTML = `<div class="text-center py-8 text-slate-400">Pesanan tidak ditemukan. Pastikan kode order benar.</div>`;
+    let cachedMyOrders = [];
+    let currentOrderStatusFilter = "all";
+
+    function getStatusStage(statusText) {
+      const st = String(statusText || "").toLowerCase();
+      if (st.includes("selesai") || st.includes("lunas")) return 3;
+      if (st.includes("proses")) return 2;
+      return 1;
+    }
+
+    function setOrderStatusFilter(filterKey) {
+      currentOrderStatusFilter = filterKey || "all";
+      document.querySelectorAll("#order-status-tabs button[data-st]").forEach(btn => {
+        const active = btn.getAttribute("data-st") === currentOrderStatusFilter;
+        btn.className = active
+          ? "px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0"
+          : "px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 shrink-0";
+      });
+      paintFilteredOrders();
+    }
+
+    function paintFilteredOrders() {
+      const box = document.getElementById("my-orders-list");
+      const wa = storeSettings.whatsapp_number || "6283185599953";
+      const filtered = cachedMyOrders.filter(o => {
+        if (currentOrderStatusFilter === "all") return true;
+        const stage = getStatusStage(o.status);
+        if (currentOrderStatusFilter === "terkirim") return stage === 1;
+        if (currentOrderStatusFilter === "diproses") return stage === 2;
+        if (currentOrderStatusFilter === "selesai") return stage === 3;
+        return true;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">Tidak ada pesanan pada status ini.</div>`;
         return;
       }
-      box.innerHTML = orders.map(o => {
-        const badgeColor = o.status === 'Selesai / Lunas' ? 'bg-emerald-100 text-emerald-700'
-          : o.status === 'Diproses' ? 'bg-blue-100 text-blue-700'
-          : o.status === 'Ditolak' ? 'bg-rose-100 text-rose-700'
-          : 'bg-amber-100 text-amber-700';
-        const itemsText = (o.items || []).map(i => `${i.product_name} (${i.variant_name}) x${i.qty}`).join(', ');
+
+      box.innerHTML = filtered.map(o => {
+        const stage = getStatusStage(o.status);
+        const isRejected = String(o.status || "").toLowerCase().includes("tolak");
+        const badgeColor = isRejected ? "bg-rose-100 text-rose-700"
+          : stage === 3 ? "bg-emerald-100 text-emerald-700"
+          : stage === 2 ? "bg-blue-100 text-blue-700"
+          : "bg-amber-100 text-amber-700";
+        const step1 = stage >= 1 ? "text-amber-700 font-extrabold" : "text-slate-400";
+        const step2 = stage >= 2 ? "text-blue-700 font-extrabold" : "text-slate-400";
+        const step3 = stage >= 3 ? "text-emerald-700 font-extrabold" : "text-slate-400";
+        const itemsText = (o.items || []).map(i => `${i.product_name} (${i.variant_name}) x${i.qty}`).join(", ");
         const waMsg = encodeURIComponent(
 `Halo Admin POPIFY.ID, saya mau konfirmasi pembayaran & aktivasi pesanan berikut:
 
@@ -1319,26 +1355,41 @@
 • Pembayaran: ${o.payment_method || "-"}
 
 Mohon dicek ya Min, terima kasih!`
-);
+        );
         return `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5"><span class="block text-[10px] text-slate-400 mt-1">Pesanan & bukti bayar sudah otomatis tercatat. Chat WA bersifat opsional untuk konfirmasi tambahan.</span>
+          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 <span class="font-extrabold text-slate-900">${o.order_code}</span>
-                <button onclick="copyOrderCode('${o.order_code}')" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold text-slate-700">Salin</button>
+                <button type="button" onclick="copyOrderCode('${o.order_code}')" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold text-slate-700">Salin</button>
               </div>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeColor}">${o.status}</span>
             </div>
-            <div class="text-slate-700 font-semibold">${itemsText}</div>
+            <div class="grid grid-cols-3 gap-1 text-[10px] bg-white border border-slate-200/80 rounded-xl p-2 text-center">
+              <div class="${step1}">1. Terkirim</div>
+              <div class="${step2}">2. Diproses</div>
+              <div class="${step3}">3. Selesai</div>
+            </div>
+            <div class="text-slate-700 font-semibold text-xs">${itemsText}</div>
             <div class="flex justify-between text-[11px] text-slate-500">
-              <span>Metode: <strong>${o.payment_method || '-'}</strong></span>
+              <span>Metode: <strong>${o.payment_method || "-"}</strong></span>
               <span class="font-extrabold text-blue-600">${rp(o.total)}</span>
             </div>
-            ${o.admin_note ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px]"><strong>Catatan / Akses Akun dari Admin:</strong><br/>${o.admin_note}</div>` : ''}
+            ${o.admin_note ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px]"><strong>Catatan / Akses Akun dari Admin:</strong><br/>${o.admin_note}</div>` : ""}
             <a href="https://wa.me/${wa}?text=${waMsg}" target="_blank" class="block text-center py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-bold text-slate-700">💬 Konfirmasi ke WhatsApp Admin</a>
           </div>
         `;
-      }).join('');
+      }).join("");
+    }
+
+    function renderOrderCards(orders) {
+      const box = document.getElementById("my-orders-list");
+      cachedMyOrders = Array.isArray(orders) ? orders : [];
+      if (!cachedMyOrders.length) {
+        box.innerHTML = `<div class="text-center py-8 text-slate-400">Pesanan tidak ditemukan. Pastikan kode order benar.</div>`;
+        return;
+      }
+      paintFilteredOrders();
     }
 
     function renderReviews(reviews) {
