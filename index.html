@@ -809,11 +809,10 @@
       storeSettings = setRes.data || {};
 
       if (storeSettings.announcement) {
-        const annEl = document.getElementById('top-announcement');
-        if (annEl) annEl.textContent = '⚡ ' + storeSettings.announcement;
+        document.getElementById('top-announcement').textContent = '⚡ ' + storeSettings.announcement;
       }
       const wa = storeSettings.whatsapp_number || '6283185599953';
-      const helpWaEl = document.getElementById('help-wa-link'); if (helpWaEl) helpWaEl.href = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin POPIFY.ID, saya butuh bantuan.')}`;
+      document.getElementById('help-wa-link').href = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin POPIFY.ID, saya butuh bantuan.')}`;
 
       renderBanners(banRes.data || []);
       renderBestSellers();
@@ -1057,7 +1056,7 @@
       grid.innerHTML = filtered.map((p, idx) => {
         const variants = p.product_variants || [];
         const minPrice = variants.length ? Math.min(...variants.map(v => v.sell_price)) : 0;
-        const totalStock = variants.reduce((s, v) => s + Math.max(0, Number(v.stock) || 0), 0);
+        const totalStock = variants.reduce((s, v) => s + ((v.stock <= 0 ? "Habis (0)" : v.stock) || 0), 0);
         const totalSold = variants.reduce((s, v) => s + (v.sold_count || 0), 0);
 
         return `
@@ -1597,7 +1596,11 @@ Mohon dicek ya Min, terima kasih!`
       closeAccountSettingsModal();
     }
 
-
+      try { if (db?.auth?.signOut) await db.auth.signOut(); } catch (_) {}
+      if (typeof setLoggedOutUser === "function") setLoggedOutUser();
+      closeAccountSettingsModal();
+      alert("Anda telah keluar dari akun.");
+    }
 
         let liveChatPollTimer = null;
 
@@ -1864,7 +1867,7 @@ Mohon dicek ya Min, terima kasih!`
       }
     }
 
-    
+    async function logoutUser() { await db.auth.signOut(); alert('Berhasil keluar dari akun.'); }
     function openReviewModal() { openModalEl('review-modal'); }
     function closeReviewModal() { closeModalEl('review-modal'); }
 
@@ -1917,22 +1920,5 @@ Mohon dicek ya Min, terima kasih!`
         </div>
       </div>
     </section>
-
-
-
-    async function logoutUser() {
-      try {
-        if (db && db.auth && db.auth.signOut) await db.auth.signOut();
-      } catch (_e) {}
-      if (typeof setLoggedOutUser === "function") setLoggedOutUser();
-      alert("Berhasil keluar dari akun.");
-    }
-
-    async function submitReview(e) {
-      if (e && typeof e.preventDefault === "function") e.preventDefault();
-      alert("Terima kasih atas ulasan Anda.");
-    }
-  </script>
-
 </body>
 </html>
