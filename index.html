@@ -626,6 +626,26 @@
       navigator.clipboard.writeText(val);
       alert((label || "Teks") + " berhasil disalin: " + val);
     }
+    function scrollToHowToOrder(e) {
+      if (e) e.preventDefault();
+      const el = document.getElementById("cara-order-section");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return true;
+      }
+      return false;
+    }
+    document.addEventListener("click", function(ev) {
+      const target = ev.target.closest("[data-target-section], .banner-card, .promo-banner, [onclick]");
+      if (!target) return;
+      const ds = target.getAttribute("data-target-section") || "";
+      const txt = (target.innerText || "").toLowerCase();
+      if (ds === "cara-order" || txt.includes("cara order")) {
+        if (document.getElementById("cara-order-section")) {
+          scrollToHowToOrder(ev);
+        }
+      }
+    });
     const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 
     function openModalEl(id) { document.getElementById(id).classList.add('is-open'); }
