@@ -123,8 +123,8 @@
         </button>
 
         <div id="auth-guest-btns" class="flex items-center gap-1.5">
-          <button onclick="openAuthModal('login')" class="hidden sm:inline-block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition">MASUK</button>
-          <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition active:scale-95">
+          <button onclick="handleAccountNavClick()" class="hidden sm:inline-block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition">MASUK</button>
+          <button onclick="handleAccountNavClick()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition active:scale-95">
             <span class="sm:hidden">Masuk</span>
             <span class="hidden sm:inline">DAFTAR</span>
           </button>
@@ -355,7 +355,7 @@
       <span class="text-base leading-none mb-1">💬</span>
       <span>Bantuan</span>
     </button>
-    <button onclick="openAuthModal('login')" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
+    <button onclick="handleAccountNavClick()" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
       <span class="text-base leading-none mb-1">👤</span>
       <span id="bottom-auth-label">Akun</span>
     </button>
@@ -506,6 +506,33 @@
   </div>
 
   <!-- MODAL 4: MASUK / DAFTAR AKUN -->
+  <div id="account-settings-modal" onclick="closeAccountSettingsModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900">⚙️ Profil & Pengaturan Akun</h3>
+          <p id="acct-user-email" class="text-[11px] text-slate-500 font-semibold"></p>
+        </div>
+        <button type="button" onclick="closeAccountSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">Nama Panggilan Bawaan (Opsional)</label>
+          <input type="text" id="acct-default-name" placeholder="Contoh: Firman" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+        </div>
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">Tujuan Pengiriman Akun Bawaan</label>
+          <input type="text" id="acct-default-target" placeholder="Contoh: 0831xxxx atau email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+          <div class="font-extrabold text-slate-800 text-[11px]">Pengaturan Cepat</div>
+          <button type="button" onclick="closeAccountSettingsModal();openOrdersModal();" class="w-full text-left py-2 px-3 rounded-xl bg-white border border-slate-200 font-bold text-slate-700">📦 Lihat & Lacak Semua Pesanan</button>
+          <button type="button" onclick="saveAccountSettings()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold">Simpan Pengaturan Profil</button>
+        </div>
+      </div>
+      <button type="button" onclick="logoutAccountFromModal()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs border border-rose-200">Keluar dari Akun</button>
+    </div>
+  </div>
   <div id="auth-modal" onclick="closeAuthModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -1444,6 +1471,42 @@ Mohon dicek ya Min, terima kasih!`
     }
 
     function toggleHelpPopup() { document.getElementById('help-popup').classList.toggle('is-open'); }
+
+        function closeAccountSettingsModal() { closeModalEl("account-settings-modal"); }
+
+    function saveAccountSettings() {
+      const n = (document.getElementById("acct-default-name")?.value || "").trim();
+      const t = (document.getElementById("acct-default-target")?.value || "").trim();
+      localStorage.setItem("popify_acct_prefs", JSON.stringify({ name: n, target: t }));
+      if (document.getElementById("sep-buyer-name") && n) document.getElementById("sep-buyer-name").value = n;
+      if (document.getElementById("sep-send-target") && t) document.getElementById("sep-send-target").value = t;
+      alert("Pengaturan profil berhasil disimpan.");
+      closeAccountSettingsModal();
+    }
+
+    async function logoutAccountFromModal() {
+      try { if (db?.auth?.signOut) await db.auth.signOut(); } catch (_) {}
+      if (typeof setLoggedOutUser === "function") setLoggedOutUser();
+      closeAccountSettingsModal();
+      alert("Anda telah keluar dari akun.");
+    }
+
+    function openAccountSettingsModal() {
+      const prefs = JSON.parse(localStorage.getItem("popify_acct_prefs") || "{}");
+      const em = document.getElementById("acct-user-email");
+      if (em) em.textContent = currentUser?.email || "Akun Terdaftar";
+      if (document.getElementById("acct-default-name")) document.getElementById("acct-default-name").value = prefs.name || "";
+      if (document.getElementById("acct-default-target")) document.getElementById("acct-default-target").value = prefs.target || "";
+      openModalEl("account-settings-modal");
+    }
+
+    function handleAccountNavClick() {
+      if (typeof currentUser !== "undefined" && currentUser) {
+        openAccountSettingsModal();
+      } else {
+        openAuthModal("login");
+      }
+    }
 
     function openAuthModal(mode) { switchAuthTab(mode); openModalEl('auth-modal'); }
     function closeAuthModal() { closeModalEl('auth-modal'); }
