@@ -1597,12 +1597,7 @@ Mohon dicek ya Min, terima kasih!`
     }
 
       try { if (db?.auth?.signOut) await db.auth.signOut(); } catch (_) {}
-      if (typeof setLoggedOutUser === "function") setLoggedOutUser();
-      closeAccountSettingsModal();
-      alert("Anda telah keluar dari akun.");
-    }
-
-        let liveChatPollTimer = null;
+let liveChatPollTimer = null;
 
     function getChatThreadId() {
       if (typeof currentUser !== "undefined" && currentUser?.id) return "user_" + currentUser.id;
