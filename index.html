@@ -746,34 +746,107 @@
       document.getElementById('bottom-auth-label').textContent = 'Akun';
     }
 
+    function ensureHowToOrderEl() {
+      let el = document.getElementById("cara-order-section");
+      if (el) return el;
+      el = document.createElement("section");
+      el.id = "cara-order-section";
+      el.className = "max-w-5xl mx-auto px-4 my-6";
+      el.innerHTML = `<div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="font-extrabold text-sm sm:text-base text-slate-900">📌 Cara Order di POPIFY.ID</h2>
+            <p class="text-[11px] text-slate-500">Ikuti 4 langkah singkat berikut agar pesanan cepat diproses.</p>
+          </div>
+          <span class="text-[10px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full shrink-0">Cepat & Aman</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="font-extrabold text-blue-600 mb-1">1. Pilih Produk & Paket</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">Pilih aplikasi, tentukan paket atau durasi yang diinginkan, lalu masukkan ke keranjang.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="font-extrabold text-blue-600 mb-1">2. Bayar & Upload Bukti</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">Gunakan voucher jika ada, bayar via QRIS, e-wallet, atau bank, lalu unggah screenshot bukti bayar.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="font-extrabold text-blue-600 mb-1">3. Notif & Konfirmasi</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">Pesanan langsung tercatat otomatis. Chat WA admin bersifat opsional jika butuh konfirmasi tambahan.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="font-extrabold text-blue-600 mb-1">4. Terima Akun & Cek Status</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">Simpan kode order lalu cek status dan detail akun di menu Pesanan Saya atau pesan dari admin.</p>
+          </div>
+        </div>
+      </div>`;
+      document.body.appendChild(el);
+      return el;
+    }
+
+    function handleBannerAction(title, category, ctaText) {
+      const check = `${title || ""} ${category || ""} ${ctaText || ""}`.toLowerCase();
+      if (check.includes("cara order") || check.includes("panduan")) {
+        const sec = ensureHowToOrderEl();
+        sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (typeof setCategory === "function") setCategory(category || "Semua");
+      const kat = document.getElementById("katalog");
+      if (kat) kat.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function renderBanners(banners) {
-      bannerCount = banners.length;
-      const colors = [
-        'from-blue-600 via-indigo-600 to-violet-600',
-        'from-slate-900 via-blue-950 to-indigo-900',
-        'from-emerald-600 via-teal-600 to-cyan-700'
+      ensureHowToOrderEl();
+      const list = (Array.isArray(banners) && banners.length > 0) ? banners : [
+        {
+          badge_text: "PANDUAN",
+          title: "Cara Order di POPIFY.ID",
+          subtitle: "Pilih paket, bayar via QRIS/e-wallet/bank, upload bukti transfer, dan pantau status di Pesanan Saya.",
+          target_category: "cara-order",
+          cta_text: "Lihat Cara Order"
+        },
+        {
+          badge_text: "PROMO AKUN",
+          title: "Akun Premium Bergaransi & Proses Cepat",
+          subtitle: "Cek katalog aplikasi favoritmu dan gunakan kode voucher saat checkout.",
+          target_category: "Semua",
+          cta_text: "Belanja Sekarang"
+        }
       ];
-      const box = document.getElementById('banner-container');
-      box.innerHTML = banners.map((b, i) => `
+      bannerCount = list.length;
+      const colors = [
+        "from-blue-600 via-indigo-600 to-violet-600",
+        "from-slate-900 via-blue-950 to-indigo-900",
+        "from-emerald-600 via-teal-600 to-cyan-700"
+      ];
+      const box = document.getElementById("banner-container");
+      if (!box) return;
+      box.innerHTML = list.map((b, i) => {
+        const safeTitle = String(b.title || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        const safeCat = String(b.target_category || "Semua").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        const safeCta = String(b.cta_text || "Belanja Sekarang").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        return `
         <div class="min-w-full sm:min-w-[460px] snap-start rounded-2xl bg-gradient-to-r ${colors[i % colors.length]} p-5 text-white shadow-md flex flex-col justify-between">
           <div>
-            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2">${b.badge_text || 'PROMO'}</span>
-            <h2 class="text-lg sm:text-xl font-extrabold leading-snug">${b.title}</h2>
-            <p class="text-xs text-white/85 mt-1">${b.subtitle || ''}</p>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2">${b.badge_text || "PROMO"}</span>
+            <h2 class="text-lg sm:text-xl font-extrabold leading-snug">${b.title || ""}</h2>
+            <p class="text-xs text-white/85 mt-1">${b.subtitle || ""}</p>
           </div>
-          <button onclick="setCategory('${b.target_category || 'Semua'}');document.getElementById('katalog').scrollIntoView()" class="self-start mt-4 bg-white text-slate-900 font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs transition active:scale-95">
-            ${b.cta_text || 'Belanja Sekarang'} →
+          <button type="button" onclick="handleBannerAction('${safeTitle}', '${safeCat}', '${safeCta}')" class="self-start mt-4 bg-white text-slate-900 font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs transition active:scale-95">
+            ${b.cta_text || "Belanja Sekarang"} →
           </button>
-        </div>
-      `).join('');
+        </div>`;
+      }).join("");
 
-      document.getElementById('banner-dots').innerHTML = banners.map((_, i) => `
-        <button onclick="goToBanner(${i})" class="banner-dot h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-blue-600' : 'w-1.5 bg-slate-300'}"></button>
-      `).join('');
+      const dots = document.getElementById("banner-dots");
+      if (dots) {
+        dots.innerHTML = list.map((_, i) => `
+          <button type="button" onclick="goToBanner(${i})" class="banner-dot h-1.5 rounded-full transition-all ${i === 0 ? "w-5 bg-blue-600" : "w-1.5 bg-slate-300"}"></button>
+        `).join("");
+      }
 
-      // Auto-slide banner mulus setiap 4.5 detik
-      if (bannerCount > 1) {
-        setInterval(() => {
+      if (bannerCount > 1 && !window.__popifyBannerTimer) {
+        window.__popifyBannerTimer = setInterval(() => {
           currentBannerIdx = (currentBannerIdx + 1) % bannerCount;
           goToBanner(currentBannerIdx);
         }, 4500);
