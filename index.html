@@ -294,14 +294,7 @@
     <div id="faq-list" class="space-y-3"></div>
   </section>
 
-  <!-- FOOTER -->
-  <footer class="max-w-6xl mx-auto px-4 pt-12 pb-6 text-center text-xs text-slate-500">
-    <div class="border-t border-slate-200 pt-6">
-      <div class="font-extrabold text-slate-800 text-sm">POPIFY<span class="text-blue-600">.ID</span></div>
-      <p class="mt-1">Layanan Digital & Aplikasi Premium Terpercaya • Jam Layanan 08.00 – 23.00 WIB</p>
-      <p class="mt-2 text-[11px] text-slate-400">© 2026 POPIFY.ID. All rights reserved.</p>
-    </div>
-  </footer>
+
 
   <!-- LIVE SOCIAL PROOF POP-UP -->
   <div id="social-proof-toast" class="hidden fixed bottom-20 sm:bottom-5 left-3.5 z-30 max-w-[270px] bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl p-2.5 shadow-xl toast-anim flex items-center gap-2.5">
@@ -910,6 +903,19 @@
         </div>
       </div>`;
       document.body.appendChild(el);
+      const existingFooter = document.getElementById("popify-footer");
+      if (existingFooter) {
+        el.insertAdjacentElement("afterend", existingFooter);
+      } else {
+        el.insertAdjacentHTML("afterend", `  <!-- FOOTER -->
+  <footer id="popify-footer" class="max-w-6xl mx-auto px-4 pt-10 pb-24 text-center text-xs text-slate-500">
+    <div class="border-t border-slate-200 pt-6">
+      <div class="font-extrabold text-slate-800 text-sm">POPIFY<span class="text-blue-600">.ID</span></div>
+      <p class="mt-1">Layanan Digital & Aplikasi Premium Terpercaya • Jam Layanan 08.00 – 23.00 WIB</p>
+      <p class="mt-2 text-[11px] text-slate-400">© 2026 POPIFY.ID. All rights reserved.</p>
+    </div>
+  </footer>`);
+      }
       return el;
     }
 
