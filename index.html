@@ -796,30 +796,20 @@
     }
 
     function renderBanners(banners) {
-      const box = document.getElementById("banner-container");
-      if (box && (!Array.isArray(banners) || banners.length === 0)) {
-        box.innerHTML = `<div class="shrink-0 w-full rounded-2xl p-5 text-white shadow-md flex flex-col justify-between" style="min-width:100%;background:linear-gradient(135deg,#0f172a,#1d4ed8);color:#ffffff;"><div onclick="document.getElementById('cara-order-section')?.scrollIntoView({behavior:'smooth'})" class="cursor-pointer"><span style="display:inline-block;font-size:10px;font-weight:800;background:rgba(255,255,255,0.2);padding:2px 10px;border-radius:999px;margin-bottom:8px;">PANDUAN</span><h2 style="font-size:18px;font-weight:800;line-height:1.3;">Cara Order di POPIFY.ID</h2><p style="font-size:12px;color:rgba(255,255,255,0.88);margin-top:4px;">Klik untuk melihat 4 langkah order, bayar via QRIS/e-wallet/bank, upload bukti, dan cek status di Pesanan Saya.</p></div><button type="button" onclick="document.getElementById('cara-order-section')?.scrollIntoView({behavior:'smooth'})" style="align-self:flex-start;margin-top:14px;background:#ffffff;color:#0f172a;font-weight:800;font-size:12px;padding:8px 16px;border-radius:12px;border:none;cursor:pointer;">Lihat Cara Order →</button></div>`;
-        return;
-      }
-
-      ensureHowToOrderEl();
-      const list = (Array.isArray(banners) && banners.length > 0) ? banners : [
-        {
-          badge_text: "PANDUAN",
-          title: "Cara Order di POPIFY.ID",
-          subtitle: "Pilih paket, bayar via QRIS/e-wallet/bank, upload bukti transfer, dan pantau status di Pesanan Saya.",
-          target_category: "cara-order",
-          cta_text: "Lihat Cara Order"
-        },
-        {
-          badge_text: "PROMO AKUN",
-          title: "Akun Premium Bergaransi & Proses Cepat",
-          subtitle: "Cek katalog aplikasi favoritmu dan gunakan kode voucher saat checkout.",
-          target_category: "Semua",
-          cta_text: "Belanja Sekarang"
-        }
-      ];
+      if (typeof ensureHowToOrderEl === "function") ensureHowToOrderEl();
+      const dbBanners = Array.isArray(banners) ? banners : [];
+      const hasHowToOrder = dbBanners.some(b => String(b.title || "").toLowerCase().includes("cara order"));
+      const howBannerObj = {
+        badge_text: "PANDUAN",
+        title: "Cara Order di POPIFY.ID",
+        subtitle: "Klik untuk melihat 4 langkah order, bayar via QRIS/e-wallet/bank, upload bukti, dan cek status di Pesanan Saya.",
+        target_category: "cara-order",
+        cta_text: "Lihat Cara Order",
+        __isHowToOrder: true
+      };
+      const list = hasHowToOrder ? dbBanners : [howBannerObj, ...dbBanners];
       bannerCount = list.length;
+
       const colors = [
         "from-blue-600 via-indigo-600 to-violet-600",
         "from-slate-900 via-blue-950 to-indigo-900",
@@ -827,7 +817,9 @@
       ];
       const box = document.getElementById("banner-container");
       if (!box) return;
+
       box.innerHTML = list.map((b, i) => {
+        if (b.__isHowToOrder) return `<div class="shrink-0 w-full sm:w-[460px] snap-start rounded-2xl p-5 text-white shadow-md flex flex-col justify-between" style="min-width:100%;max-width:480px;background:linear-gradient(135deg,#0f172a,#1d4ed8);color:#ffffff;"><div onclick="document.getElementById('cara-order-section')?.scrollIntoView({behavior:'smooth'})" class="cursor-pointer"><span style="display:inline-block;font-size:10px;font-weight:800;background:rgba(255,255,255,0.2);padding:2px 10px;border-radius:999px;margin-bottom:8px;">PANDUAN</span><h2 style="font-size:18px;font-weight:800;line-height:1.3;">Cara Order di POPIFY.ID</h2><p style="font-size:12px;color:rgba(255,255,255,0.88);margin-top:4px;">Klik untuk melihat 4 langkah order, bayar via QRIS/e-wallet/bank, upload bukti, dan cek status di Pesanan Saya.</p></div><button type="button" onclick="document.getElementById('cara-order-section')?.scrollIntoView({behavior:'smooth'})" style="align-self:flex-start;margin-top:14px;background:#ffffff;color:#0f172a;font-weight:800;font-size:12px;padding:8px 16px;border-radius:12px;border:none;cursor:pointer;">Lihat Cara Order →</button></div>`;
         const safeTitle = String(b.title || "").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         const safeCat = String(b.target_category || "Semua").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         const safeCta = String(b.cta_text || "Belanja Sekarang").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
