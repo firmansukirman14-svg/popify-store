@@ -669,46 +669,52 @@
       'chatgpt': 'https://cdn.simpleicons.org/openai/10A37F',
       'claude ai': 'https://cdn.simpleicons.org/anthropic/D97757',
       'gemini ai pro / plus': 'https://cdn.simpleicons.org/googlegemini/2563EB',
+      'gemini ai': 'https://cdn.simpleicons.org/googlegemini/2563EB',
       'grok ai': 'https://cdn.simpleicons.org/x/0F172A',
-      'canva pro': 'https://cdn.simpleicons.org/canva/00C4CC',
-      'capcut pro': 'https://logo.clearbit.com/capcut.com',
-      'alight motion': 'https://logo.clearbit.com/alightmotion.com',
+      'canva pro': 'https://www.google.com/s2/favicons?domain=canva.com&sz=128',
+      'canva': 'https://www.google.com/s2/favicons?domain=canva.com&sz=128',
+      'capcut pro': 'https://www.google.com/s2/favicons?domain=capcut.com&sz=128',
+      'capcut': 'https://www.google.com/s2/favicons?domain=capcut.com&sz=128',
+      'alight motion': 'https://www.google.com/s2/favicons?domain=alightmotion.com&sz=128',
       'lightroom': 'https://cdn.simpleicons.org/adobelightroom/31A8FF',
       'picsart pro': 'https://cdn.simpleicons.org/picsart/C026D3',
-      'meitu vip / vip+': 'https://logo.clearbit.com/meitu.com',
-      'wink vip+': 'https://logo.clearbit.com/wink.meitu.com',
-      'dazzscam': 'https://logo.clearbit.com/dazz.camera',
-      'disney+': 'https://logo.clearbit.com/disneyplus.com',
+      'meitu vip / vip+' : 'https://www.google.com/s2/favicons?domain=meitu.com&sz=128',
+      'wink vip+' : 'https://www.google.com/s2/favicons?domain=meitu.com&sz=128',
+      'dazzscam': 'https://www.google.com/s2/favicons?domain=dazz.camera&sz=128',
+      'disney+': 'https://www.google.com/s2/favicons?domain=disneyplus.com&sz=128',
+      'amazon prime': 'https://cdn.simpleicons.org/primevideo/00A8E1',
       'amazon prime video': 'https://cdn.simpleicons.org/primevideo/00A8E1',
       'hbo max': 'https://cdn.simpleicons.org/hbo/5B21B6',
-      'vidio': 'https://logo.clearbit.com/vidio.com',
-      'viu': 'https://logo.clearbit.com/viu.com',
-      'wetv': 'https://logo.clearbit.com/wetv.vip',
-      'iqiyi': 'https://logo.clearbit.com/iq.com',
+      'vidio': 'https://www.google.com/s2/favicons?domain=vidio.com&sz=128',
+      'viu': 'https://www.google.com/s2/favicons?domain=viu.com&sz=128',
+      'wetv': 'https://www.google.com/s2/favicons?domain=wetv.vip&sz=128',
+      'iqiyi': 'https://www.google.com/s2/favicons?domain=iq.com&sz=128',
       'bstation': 'https://cdn.simpleicons.org/bilibili/00AEEC',
-      'loklok': 'https://logo.clearbit.com/loklok.com',
-      'dramabox': 'https://logo.clearbit.com/dramaboxdb.com',
-      'youku': 'https://logo.clearbit.com/youku.com',
-      'leonardo ai': 'https://logo.clearbit.com/leonardo.ai',
-      'muse ai': 'https://logo.clearbit.com/muse.ai',
+      'loklok': 'https://www.google.com/s2/favicons?domain=loklok.com&sz=128',
+      'dramabox': 'https://www.google.com/s2/favicons?domain=dramaboxdb.com&sz=128',
+      'youku': 'https://www.google.com/s2/favicons?domain=youku.com&sz=128',
+      'leonardo ai': 'https://www.google.com/s2/favicons?domain=leonardo.ai&sz=128',
+      'muse ai': 'https://www.google.com/s2/favicons?domain=muse.ai&sz=128',
       'duolinggo': 'https://cdn.simpleicons.org/duolingo/58CC02',
+      'duolingo': 'https://cdn.simpleicons.org/duolingo/58CC02',
       'microsoft 365': 'https://cdn.simpleicons.org/microsoftoffice/D83B01',
       'scribd': 'https://cdn.simpleicons.org/scribd/1E7B85',
-      'get contact': 'https://logo.clearbit.com/getcontact.com',
-      'vpn hma': 'https://logo.clearbit.com/hidemyass.com',
+      'get contact': 'https://www.google.com/s2/favicons?domain=getcontact.com&sz=128',
+      'getcontact': 'https://www.google.com/s2/favicons?domain=getcontact.com&sz=128',
+      'vpn hma': 'https://www.google.com/s2/favicons?domain=hidemyass.com&sz=128',
       'zoom pro': 'https://cdn.simpleicons.org/zoom/2D8CFF'
     };
 
     function getAppLogoHtml(product, sizeClass = 'w-11 h-11') {
       const key = (product.name || '').toLowerCase().trim();
-      const logoUrl = product.image_url || APP_LOGOS[key] || '';
+      const matchedKey = Object.keys(APP_LOGOS).find(k => key === k || key.startsWith(k));
+      const logoUrl = product.image_url || (matchedKey ? APP_LOGOS[matchedKey] : '');
       const initials = (product.name || 'P').substring(0, 2).toUpperCase();
-      const bg = product.accent_color || '#2563EB';
       if (logoUrl) {
-        return `<img src="${logoUrl}" alt="${product.name}" class="w-7 h-7 object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
-                <div style="display:none;background:${bg}" class="${sizeClass} rounded-2xl text-white font-extrabold text-sm items-center justify-center">${initials}</div>`;
+        return `<img src="${logoUrl}" alt="${product.name}" class="w-7 h-7 object-contain rounded-lg" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                <div style="display:none" class="${sizeClass} rounded-2xl bg-blue-50 text-blue-700 font-extrabold text-xs items-center justify-center">${initials}</div>`;
       }
-      return `<div style="background:${bg}" class="${sizeClass} rounded-2xl text-white font-extrabold text-sm flex items-center justify-center">${initials}</div>`;
+      return `<div class="${sizeClass} rounded-2xl bg-blue-50 text-blue-700 font-extrabold text-xs flex items-center justify-center">${initials}</div>`;
     }
 
     let allProducts = [];
