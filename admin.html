@@ -46,6 +46,7 @@
         <button onclick="switchTab('vouchers')" id="tab-vouchers" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">🎟️ Voucher & Banner</button>
         <button onclick="switchTab('payments')" id="tab-payments" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">💳 Bayar & QRIS</button>
         <button onclick="switchTab('content')" id="tab-content" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">⚙️ Telegram & Toko</button>
+        <button onclick="switchTab('chat')" id="tab-chat" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">💬 Live Chat</button>
       </div>
     </div>
     <main class="max-w-5xl mx-auto px-4 pt-5">
@@ -170,6 +171,39 @@
           <div id="admin-reviews-list" class="space-y-2 pt-2 border-t"></div>
         </div>
       </section>
+
+      <section id="sec-chat" class="hidden space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-base">Live Chat Pembeli</h2>
+            <p class="text-[11px] text-slate-500">Kelola percakapan dari modal Live Chat di halaman toko</p>
+          </div>
+          <button type="button" onclick="loadAdminChats()" class="px-3 py-2 rounded-xl bg-white border text-xs font-bold">↻ Refresh Chat</button>
+        </div>
+        <div class="grid md:grid-cols-3 gap-3.5">
+          <div class="bg-white rounded-2xl p-3 border space-y-2 md:col-span-1">
+            <div class="font-extrabold text-slate-800">Daftar Percakapan</div>
+            <div id="admin-chat-threads" class="space-y-1.5 max-h-[360px] overflow-y-auto">
+              <div class="text-slate-400 text-center py-6">Memuat percakapan...</div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl p-3 border flex flex-col justify-between min-h-[380px] md:col-span-2">
+            <div class="border-b pb-2 mb-2 flex items-center justify-between gap-2">
+              <div>
+                <div id="admin-chat-active-title" class="font-extrabold text-slate-900">Pilih percakapan</div>
+                <div id="admin-chat-active-sub" class="text-[10px] text-slate-500">Belum ada thread dipilih</div>
+              </div>
+            </div>
+            <div id="admin-chat-messages" class="flex-1 space-y-2 overflow-y-auto max-h-[260px] bg-slate-50 rounded-xl p-2.5 mb-2.5">
+              <div class="text-slate-400 text-center py-8">Pilih salah satu pembeli di sebelah kiri.</div>
+            </div>
+            <form onsubmit="sendAdminChatReply(event)" class="flex gap-2">
+              <input type="text" id="admin-chat-input" placeholder="Tulis balasan untuk pembeli..." class="flex-1 px-3 py-2 rounded-xl border bg-white" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold shrink-0">Kirim</button>
+            </form>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
   <div id="proof-modal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
@@ -180,6 +214,94 @@
     const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
     const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
     let adminProducts = [], variantCostMap = {}, cachedOrders = [], currentOrderFilter = 'ALL';
+
+
+    let adminChatRows = [], activeChatThreadId = null;
+    function escHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    async function loadAdminChats() {
+      const box = document.getElementById('admin-chat-threads');
+      if (box && !adminChatRows.length) box.innerHTML = '<div class="text-slate-400 text-center py-6">Memuat...</div>';
+      const { data, error } = await db.from('chat_messages').select('*').order('created_at', { ascending: true }).limit(200);
+      if (error) {
+        if (box) box.innerHTML = '<div class="text-rose-600 text-center py-4">Gagal memuat: ' + escHtml(error.message) + '</div>';
+        return;
+      }
+      adminChatRows = Array.isArray(data) ? data : [];
+      const map = new Map();
+      adminChatRows.forEach(m => {
+        const tid = m.thread_id || 'default';
+        map.set(tid, m);
+      });
+      const threads = Array.from(map.entries()).sort((a, b) => new Date(b[1].created_at || 0) - new Date(a[1].created_at || 0));
+      if (!box) return;
+      if (!threads.length) {
+        box.innerHTML = '<div class="text-slate-400 text-center py-6">Belum ada pesan masuk.</div>';
+        return;
+      }
+      if (!activeChatThreadId || !map.has(activeChatThreadId)) {
+        activeChatThreadId = threads[0][0];
+      }
+      box.innerHTML = threads.map(([tid, lastMsg]) => {
+        const active = tid === activeChatThreadId;
+        const tStr = lastMsg.created_at ? new Date(lastMsg.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+        return `<button type="button" onclick="selectAdminChatThread('${escHtml(tid)}')" class="w-full text-left p-2.5 rounded-xl border transition ${active ? 'bg-blue-50 border-blue-300' : 'bg-slate-50/70 border-slate-200/80 hover:bg-slate-100'}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-extrabold text-slate-900 truncate">${escHtml(tid)}</span>
+            <span class="text-[10px] text-slate-400 shrink-0">${escHtml(tStr)}</span>
+          </div>
+          <div class="text-[11px] text-slate-600 truncate mt-0.5">${lastMsg.sender === 'admin' ? 'Anda: ' : ''}${escHtml(lastMsg.message)}</div>
+        </button>`;
+      }).join('');
+      renderAdminChatThread();
+    }
+    function selectAdminChatThread(tid) {
+      activeChatThreadId = tid;
+      loadAdminChats();
+    }
+    function renderAdminChatThread() {
+      const titleEl = document.getElementById('admin-chat-active-title');
+      const subEl = document.getElementById('admin-chat-active-sub');
+      const msgBox = document.getElementById('admin-chat-messages');
+      if (!activeChatThreadId) {
+        if (titleEl) titleEl.textContent = 'Pilih percakapan';
+        if (subEl) subEl.textContent = 'Belum ada thread dipilih';
+        if (msgBox) msgBox.innerHTML = '<div class="text-slate-400 text-center py-8">Belum ada pesan.</div>';
+        return;
+      }
+      const rows = adminChatRows.filter(m => (m.thread_id || 'default') === activeChatThreadId);
+      if (titleEl) titleEl.textContent = activeChatThreadId;
+      if (subEl) subEl.textContent = rows.length + ' pesan';
+      if (!msgBox) return;
+      if (!rows.length) {
+        msgBox.innerHTML = '<div class="text-slate-400 text-center py-8">Tidak ada pesan di thread ini.</div>';
+        return;
+      }
+      msgBox.innerHTML = rows.map(m => {
+        const isAdmin = String(m.sender || '').toLowerCase() === 'admin';
+        const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+        return `<div class="flex ${isAdmin ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[82%] rounded-2xl px-3 py-2 ${isAdmin ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-800'}">
+            <div class="text-[11px] leading-relaxed break-words">${escHtml(m.message)}</div>
+            <div class="text-[9px] mt-1 opacity-75 text-right">${isAdmin ? 'Admin' : 'Pembeli'} • ${escHtml(timeStr)}</div>
+          </div>
+        </div>`;
+      }).join('');
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+    async function sendAdminChatReply(e) {
+      e.preventDefault();
+      const inp = document.getElementById('admin-chat-input');
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      if (!activeChatThreadId) return alert('Pilih percakapan pembeli terlebih dahulu.');
+      inp.value = '';
+      const { error } = await db.from('chat_messages').insert([{ thread_id: activeChatThreadId, sender: 'admin', message: text }]);
+      if (error) return alert('Gagal kirim balasan: ' + error.message);
+      await loadAdminChats();
+    }
 
     async function checkAdminSession() { const { data: { session } } = await db.auth.getSession(); if (session?.user) showDashboard(session.user); }
     async function adminLogin(e) {
@@ -195,10 +317,11 @@
       await loadAdminProducts(); await loadOrders(); loadVouchersAndBanners(); loadPayments(); loadContentTab();
     }
     function switchTab(tab) {
-      ['orders', 'products', 'vouchers', 'payments', 'content'].forEach(t => {
+      ['orders', 'products', 'vouchers', 'payments', 'content', 'chat'].forEach(t => {
         document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('tab-' + t).className = t === tab ? 'adm-tab px-3 py-2 rounded-xl bg-blue-600 text-white shrink-0' : 'adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0';
       });
+      if (tab === 'chat') loadAdminChats();
     }
     function setOrderFilter(st) {
       currentOrderFilter = st;
