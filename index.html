@@ -514,30 +514,46 @@
 
   <!-- MODAL 4: MASUK / DAFTAR AKUN -->
   <div id="account-settings-modal" onclick="closeAccountSettingsModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <h3 class="font-extrabold text-base text-slate-900">⚙️ Profil & Pengaturan Akun</h3>
-          <p id="acct-user-email" class="text-[11px] text-slate-500 font-semibold"></p>
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl">
+      <div class="p-4 text-white flex items-center justify-between gap-3" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="acct-avatar-badge" class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-base shrink-0">F</div>
+          <div class="min-w-0">
+            <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider bg-emerald-400/20 text-emerald-200 px-2 py-0.5 rounded-full">Member POPIFY.ID</span>
+            <h3 class="font-extrabold text-sm leading-tight mt-0.5 truncate">Pengaturan Akun</h3>
+            <p id="acct-user-email" class="text-[11px] text-white/80 truncate"></p>
+          </div>
         </div>
-        <button type="button" onclick="closeAccountSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        <button type="button" onclick="closeAccountSettingsModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold shrink-0">✕</button>
       </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-extrabold text-slate-700 mb-1">Nama Panggilan Bawaan (Opsional)</label>
-          <input type="text" id="acct-default-name" placeholder="Contoh: Firman" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+
+      <div class="p-4 space-y-3 text-xs max-h-[78vh] overflow-y-auto">
+        <div class="rounded-2xl border border-slate-200/90 bg-white divide-y divide-slate-100 overflow-hidden">
+          <button type="button" onclick="closeAccountSettingsModal();openOrdersModal();" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition">
+            <span class="font-bold text-slate-800 flex items-center gap-2.5"><span>📦</span><span>Pesanan Saya &amp; Lacak Status</span></span>
+            <span class="text-slate-400 font-bold">›</span>
+          </button>
+          <a id="acct-wa-quick" href="https://wa.me/6283185599953" target="_blank" class="w-full px-3.5 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition">
+            <span class="font-bold text-slate-800 flex items-center gap-2.5"><span>💬</span><span>Bantuan Admin WhatsApp</span></span>
+            <span class="text-slate-400 font-bold">›</span>
+          </a>
         </div>
-        <div>
-          <label class="block font-extrabold text-slate-700 mb-1">Tujuan Pengiriman Akun Bawaan</label>
-          <input type="text" id="acct-default-target" placeholder="Contoh: 0831xxxx atau email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <div class="text-[11px] font-extrabold text-slate-800">Preferensi Pengiriman Akun</div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Panggilan <span class="text-slate-400">(opsional)</span></label>
+            <input type="text" id="acct-default-name" placeholder="Contoh: Firman" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tujuan Kirim Akun (Email / No. WA)</label>
+            <input type="text" id="acct-default-target" placeholder="Contoh: 0831xxxx atau email@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+          </div>
+          <button type="button" onclick="saveAccountSettings()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition active:scale-98">Simpan Preferensi</button>
         </div>
-        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-          <div class="font-extrabold text-slate-800 text-[11px]">Pengaturan Cepat</div>
-          <button type="button" onclick="closeAccountSettingsModal();openOrdersModal();" class="w-full text-left py-2 px-3 rounded-xl bg-white border border-slate-200 font-bold text-slate-700">📦 Lihat & Lacak Semua Pesanan</button>
-          <button type="button" onclick="saveAccountSettings()" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold">Simpan Pengaturan Profil</button>
-        </div>
+
+        <button type="button" onclick="logoutAccountFromModal()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-extrabold text-xs border border-rose-200/80 transition">Keluar dari Akun</button>
       </div>
-      <button type="button" onclick="logoutAccountFromModal()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs border border-rose-200">Keluar dari Akun</button>
     </div>
   </div>
   <div id="auth-modal" onclick="closeAuthModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1525,6 +1541,21 @@ Mohon dicek ya Min, terima kasih!`
     }
 
     function openAccountSettingsModal() {
+      const prefs = JSON.parse(localStorage.getItem("popify_acct_prefs") || "{}");
+      const emailTxt = currentUser?.email || "Akun Terdaftar";
+      const em = document.getElementById("acct-user-email");
+      const av = document.getElementById("acct-avatar-badge");
+      const waLink = document.getElementById("acct-wa-quick");
+      if (em) em.textContent = emailTxt;
+      if (av) av.textContent = (prefs.name || emailTxt || "P").trim().charAt(0).toUpperCase();
+      if (waLink && typeof storeSettings !== "undefined" && storeSettings?.whatsapp_number) {
+        waLink.href = `https://wa.me/${storeSettings.whatsapp_number}?text=${encodeURIComponent("Halo Admin POPIFY.ID, saya butuh bantuan.")}`;
+      }
+      if (document.getElementById("acct-default-name")) document.getElementById("acct-default-name").value = prefs.name || "";
+      if (document.getElementById("acct-default-target")) document.getElementById("acct-default-target").value = prefs.target || "";
+      openModalEl("account-settings-modal");
+    }
+    function __unused_openAccountSettingsModal() {
       const prefs = JSON.parse(localStorage.getItem("popify_acct_prefs") || "{}");
       const em = document.getElementById("acct-user-email");
       if (em) em.textContent = currentUser?.email || "Akun Terdaftar";
