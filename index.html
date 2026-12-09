@@ -104,8 +104,7 @@
         </div>
       </a>
 
-      <button type="button" id="floating-livechat-btn" onclick="openLiveChatModal()" class="fixed bottom-20 right-4 z-40 px-3.5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-lg flex items-center gap-1.5 transition active:scale-95"><span>💬</span><span>Live Chat</span></button>
-  <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
         <a href="#katalog" class="hover:text-blue-600 transition">Katalog</a>
         <a href="#tentang" class="hover:text-blue-600 transition">Tentang</a>
         <a href="#ulasan" class="hover:text-blue-600 transition">Ulasan</a>
@@ -514,6 +513,33 @@
   </div>
 
   <!-- MODAL 4: MASUK / DAFTAR AKUN -->
+  <div id="bantuan-choices-modal" onclick="closeBantuanChoicesModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="font-extrabold text-sm text-slate-900">🎧 Pusat Bantuan POPIFY.ID</h3>
+          <p class="text-[11px] text-slate-500">Pilih jalur chat yang paling nyaman buat kamu</p>
+        </div>
+        <button type="button" onclick="closeBantuanChoicesModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-2 text-xs">
+        <button type="button" onclick="closeBantuanChoicesModal();openLiveChatModal();" class="w-full p-3 rounded-2xl bg-blue-50 hover:bg-blue-100/80 border border-blue-200 text-left flex items-center justify-between transition">
+          <div>
+            <div class="font-extrabold text-blue-900">💬 Live Chat Langsung di Web</div>
+            <div class="text-[11px] text-blue-700/80">Chat real-time dengan admin tanpa keluar halaman</div>
+          </div>
+          <span class="font-extrabold text-blue-600">›</span>
+        </button>
+        <a id="bantuan-wa-link" href="https://wa.me/6283185599953?text=Halo%20Admin%20POPIFY.ID%2C%20saya%20butuh%20bantuan." target="_blank" class="w-full p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 text-left flex items-center justify-between transition">
+          <div>
+            <div class="font-extrabold text-emerald-900">📱 Chat via WhatsApp Admin</div>
+            <div class="text-[11px] text-emerald-700/80">Buka aplikasi WhatsApp untuk konfirmasi detail</div>
+          </div>
+          <span class="font-extrabold text-emerald-600">›</span>
+        </a>
+      </div>
+    </div>
+  </div>
   <div id="live-chat-modal" onclick="closeLiveChatModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[88vh]">
       <div class="px-4 py-3.5 text-white flex items-center justify-between gap-3 shrink-0" style="background:linear-gradient(135deg,#0f172a,#1d4ed8);">
@@ -1583,6 +1609,15 @@ Mohon dicek ya Min, terima kasih!`
         localStorage.setItem("popify_chat_thread_id", tid);
       }
       return tid;
+    }
+
+        function closeBantuanChoicesModal() { closeModalEl("bantuan-choices-modal"); }
+    function openBantuanChoicesModal() {
+      const waEl = document.getElementById("bantuan-wa-link");
+      if (waEl && typeof storeSettings !== "undefined" && storeSettings?.whatsapp_number) {
+        waEl.href = `https://wa.me/${storeSettings.whatsapp_number}?text=${encodeURIComponent("Halo Admin POPIFY.ID, saya butuh bantuan.")}`;
+      }
+      openModalEl("bantuan-choices-modal");
     }
 
     function openLiveChatModal() {
