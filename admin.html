@@ -9,489 +9,371 @@
   <script src="config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F1F5F9; color: #0F172A; }
+    html, body { max-width: 100%; overflow-x: hidden; font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F1F5F9; color: #0F172A; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="pb-16">
-
-  <!-- LOGIN SCREEN -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl border border-slate-200">
       <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white font-extrabold text-xl flex items-center justify-center mb-4 shadow-md">P</div>
       <h1 class="text-xl font-extrabold text-slate-900">Admin POPIFY<span class="text-blue-600">.ID</span></h1>
-      <p class="text-xs text-slate-500 mt-1">Masuk menggunakan akun admin Supabase untuk mengelola pesanan, QRIS, profit & produk.</p>
+      <p class="text-xs text-slate-500 mt-1">Masuk menggunakan akun admin Supabase.</p>
       <form onsubmit="adminLogin(event)" class="space-y-3 mt-5 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Email Admin</label>
-          <input type="email" id="adm-email" required placeholder="admin@popify.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Password</label>
-          <input type="password" id="adm-pass" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
-        </div>
-        <button type="submit" id="btn-adm-login" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold shadow-lg shadow-blue-600/20">Masuk Dashboard</button>
+        <input type="email" id="adm-email" required placeholder="Email Admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+        <input type="password" id="adm-pass" required placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+        <button type="submit" id="btn-adm-login" class="w-full py-3 rounded-xl bg-blue-600 text-white font-extrabold">Masuk Dashboard</button>
       </form>
-      <a href="index.html" class="block text-center text-[11px] text-slate-400 hover:text-blue-600 mt-4">← Kembali ke Halaman Toko</a>
+      <a href="index.html" class="block text-center text-[11px] text-slate-400 mt-4">← Kembali ke Toko</a>
     </div>
   </div>
-
-  <!-- MAIN DASHBOARD -->
   <div id="dashboard-screen" class="hidden">
     <header class="sticky top-0 z-40 bg-slate-900 text-white px-4 h-14 flex items-center justify-between shadow-md">
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
         <div class="w-8 h-8 rounded-xl bg-blue-600 font-extrabold flex items-center justify-center">P</div>
-        <div>
-          <div class="font-extrabold text-sm leading-none">POPIFY<span class="text-blue-400">.ID</span> <span class="text-[10px] bg-white/15 px-1.5 py-0.5 rounded ml-1">ADMIN</span></div>
-          <div class="text-[10px] text-slate-400 mt-0.5" id="adm-user-email">Admin</div>
-        </div>
+        <div class="font-extrabold text-sm">POPIFY.ID <span class="text-[10px] bg-white/15 px-1.5 py-0.5 rounded">ADMIN</span></div>
       </div>
       <div class="flex items-center gap-2">
-        <a href="index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold">Toko ↗</a>
-        <button onclick="adminLogout()" class="px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-[11px] font-bold">Keluar</button>
+        <a href="index.html" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] font-bold">Toko ↗</a>
+        <button onclick="adminLogout()" class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-[11px] font-bold">Keluar</button>
       </div>
     </header>
-
     <div class="bg-white border-b border-slate-200 sticky top-14 z-30">
-      <div class="max-w-5xl mx-auto px-3 py-2.5 flex gap-2 overflow-x-auto no-scrollbar text-xs font-bold">
-        <button onclick="switchTab('orders')" id="tab-orders" class="adm-tab px-3.5 py-2 rounded-xl bg-blue-600 text-white shrink-0">🧾 Pesanan & Profit</button>
-        <button onclick="switchTab('payments')" id="tab-payments" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">💳 Bayar & QRIS</button>
-        <button onclick="switchTab('products')" id="tab-products" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">📦 Produk & Stok</button>
-        <button onclick="switchTab('content')" id="tab-content" class="adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">⚙️ Telegram, FAQ & Toko</button>
+      <div class="max-w-5xl mx-auto px-3 py-2 flex gap-2 overflow-x-auto no-scrollbar text-xs font-bold">
+        <button onclick="switchTab('orders')" id="tab-orders" class="adm-tab px-3 py-2 rounded-xl bg-blue-600 text-white shrink-0">🧾 Pesanan & Profit</button>
+        <button onclick="switchTab('products')" id="tab-products" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">📦 Produk & Variasi</button>
+        <button onclick="switchTab('vouchers')" id="tab-vouchers" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">🎟️ Voucher & Banner</button>
+        <button onclick="switchTab('payments')" id="tab-payments" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">💳 Bayar & QRIS</button>
+        <button onclick="switchTab('content')" id="tab-content" class="adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0">⚙️ Telegram & Toko</button>
       </div>
     </div>
-
     <main class="max-w-5xl mx-auto px-4 pt-5">
-
-      <!-- TAB 1: PESANAN & REKAP PROFIT -->
       <section id="sec-orders" class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-extrabold text-base text-slate-900">Pesanan Masuk & Kalkulator Profit</h2>
-            <p class="text-xs text-slate-500">Status "Selesai / Lunas" otomatis mengurangi stok & menghitung laba bersih.</p>
-          </div>
-          <button onclick="loadOrders()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold shadow-xs">↻ Refresh</button>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-          <div class="bg-white p-3 rounded-2xl border border-slate-200">
-            <div class="text-[10px] font-bold text-amber-500">PERLU CEK</div>
-            <div class="text-lg font-extrabold text-amber-600" id="stat-pending-orders">0</div>
-          </div>
-          <div class="bg-white p-3 rounded-2xl border border-slate-200">
-            <div class="text-[10px] font-bold text-slate-400">OMZET SELESAI</div>
-            <div class="text-sm font-extrabold text-slate-900" id="stat-revenue">Rp0</div>
-          </div>
-          <div class="bg-white p-3 rounded-2xl border border-slate-200">
-            <div class="text-[10px] font-bold text-rose-500">TOTAL MODAL</div>
-            <div class="text-sm font-extrabold text-rose-600" id="stat-cost">Rp0</div>
-          </div>
-          <div class="bg-emerald-600 text-white p-3 rounded-2xl shadow-sm">
-            <div class="text-[10px] font-bold text-emerald-100">PROFIT BERSIH</div>
-            <div class="text-sm font-extrabold" id="stat-profit">Rp0</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-extrabold text-base">Pesanan & Profit</h2>
+          <div class="flex gap-2">
+            <button onclick="exportOrdersCsv()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">📥 CSV</button>
+            <button onclick="loadOrders()" class="px-3 py-2 rounded-xl bg-white border text-xs font-bold">↻ Refresh</button>
           </div>
         </div>
-
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div class="bg-white p-3 rounded-2xl border"><div class="text-[10px] font-bold text-amber-500">PERLU CEK</div><div class="text-base font-extrabold text-amber-600" id="stat-pending-orders">0</div></div>
+          <div class="bg-white p-3 rounded-2xl border"><div class="text-[10px] font-bold text-slate-400">OMZET</div><div class="text-sm font-extrabold" id="stat-revenue">Rp0</div></div>
+          <div class="bg-white p-3 rounded-2xl border"><div class="text-[10px] font-bold text-rose-500">MODAL</div><div class="text-sm font-extrabold text-rose-600" id="stat-cost">Rp0</div></div>
+          <div class="bg-emerald-600 text-white p-3 rounded-2xl"><div class="text-[10px] font-bold text-emerald-100">PROFIT</div><div class="text-sm font-extrabold" id="stat-profit">Rp0</div></div>
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-xs font-bold">
+          <button onclick="setOrderFilter('ALL')" data-of="ALL" class="of-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0">Semua</button>
+          <button onclick="setOrderFilter('Menunggu Verifikasi')" data-of="Menunggu Verifikasi" class="of-btn px-3 py-1.5 rounded-xl bg-white border text-slate-600 shrink-0">⏳ Perlu Cek</button>
+          <button onclick="setOrderFilter('Diproses')" data-of="Diproses" class="of-btn px-3 py-1.5 rounded-xl bg-white border text-slate-600 shrink-0">⚙️ Diproses</button>
+          <button onclick="setOrderFilter('Selesai / Lunas')" data-of="Selesai / Lunas" class="of-btn px-3 py-1.5 rounded-xl bg-white border text-slate-600 shrink-0">✅ Selesai</button>
+        </div>
         <div id="admin-orders-list" class="space-y-3"></div>
       </section>
 
-      <!-- TAB 2: METODE BAYAR & UPLOAD QRIS -->
-      <section id="sec-payments" class="hidden space-y-4">
-        <div>
-          <h2 class="font-extrabold text-base text-slate-900">Metode Pembayaran & Gambar QRIS</h2>
-          <p class="text-xs text-slate-500">Upload gambar QRIS milikmu dan atur nomor e-wallet / rekening bank.</p>
-        </div>
-        <div id="admin-payments-list" class="grid sm:grid-cols-2 gap-3.5"></div>
-      </section>
-
-      <!-- TAB 3: PRODUK, HARGA & STOK -->
       <section id="sec-products" class="hidden space-y-4">
-        <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
-          <div>
-            <h2 class="font-extrabold text-base text-slate-900">Kelola 35 Produk & 77 Variasi</h2>
-            <p class="text-xs text-slate-500">Edit harga jual, modal, atau stok dan klik Simpan.</p>
+        <div class="grid md:grid-cols-2 gap-3.5 text-xs">
+          <div class="bg-white rounded-2xl p-4 border space-y-2">
+            <h3 class="font-extrabold text-sm">➕ Tambah Aplikasi Baru</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="np-name" placeholder="Nama Aplikasi *" class="px-3 py-2 rounded-xl border" />
+              <select id="np-cat" class="px-3 py-2 rounded-xl border font-bold bg-white"><option value="AI">AI</option><option value="Streaming">Streaming</option><option value="Editing">Editing</option><option value="Musik">Musik</option><option value="Produktivitas">Produktivitas</option></select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="np-badge" placeholder="Badge (BEST SELLER)" class="px-3 py-2 rounded-xl border" />
+              <input type="text" id="np-logo" placeholder="URL Logo (Opsional)" class="px-3 py-2 rounded-xl border" />
+            </div>
+            <input type="text" id="np-desc" placeholder="Deskripsi singkat aplikasi..." class="w-full px-3 py-2 rounded-xl border" />
+            <label class="flex items-center gap-2 font-bold"><input type="checkbox" id="np-best" /> Tampilkan di Flash Deal / Terlaris</label>
+            <button onclick="createNewProduct()" class="w-full py-2.5 rounded-xl bg-blue-600 text-white font-extrabold">+ Simpan Produk</button>
           </div>
-          <input type="text" id="adm-prod-search" oninput="renderAdminProducts()" placeholder="Cari nama produk..." class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:w-64" />
+
+          <div class="bg-white rounded-2xl p-4 border space-y-2">
+            <h3 class="font-extrabold text-sm">📦 Tambah Variasi Paket</h3>
+            <select id="nv-product-id" class="w-full px-3 py-2 rounded-xl border font-bold bg-white"></select>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="nv-name" placeholder="Nama Paket (Private 1 Bln) *" class="px-3 py-2 rounded-xl border" />
+              <input type="text" id="nv-duration" placeholder="Durasi (30 Hari)" class="px-3 py-2 rounded-xl border" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input type="number" id="nv-cost" placeholder="Modal" class="px-3 py-2 rounded-xl border" />
+              <input type="number" id="nv-sell" placeholder="Harga Jual *" class="px-3 py-2 rounded-xl border font-bold text-blue-600" />
+              <input type="number" id="nv-stock" value="10" placeholder="Stok" class="px-3 py-2 rounded-xl border font-bold" />
+            </div>
+            <input type="text" id="nv-desc" placeholder="Deskripsi & ketentuan paket..." class="w-full px-3 py-2 rounded-xl border" />
+            <button onclick="createNewVariant()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold">+ Tambah Variasi</button>
+          </div>
         </div>
+        <input type="text" id="adm-prod-search" oninput="renderAdminProducts()" placeholder="Cari produk untuk edit harga/stok/deskripsi..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border text-xs" />
         <div id="admin-products-list" class="space-y-3"></div>
       </section>
 
-      <!-- TAB 4: NOTIF TELEGRAM, ULASAN, FAQ & TOKO -->
-      <section id="sec-content" class="hidden space-y-6">
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-xs">
-          <h3 class="font-extrabold text-sm text-slate-900">🤖 Pengaturan Toko & Notifikasi Telegram Bot</h3>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Nomor WhatsApp Admin (628xxx)</label>
-              <input type="text" id="set-wa" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-1">Jam Operasional</label>
-              <input type="text" id="set-hours" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-            </div>
-            <div>
-              <label class="block font-bold text-blue-700 mb-1">Telegram Bot Token (Opsional)</label>
-              <input type="text" id="set-tg-token" placeholder="123456:ABC-DEF..." class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-            </div>
-            <div>
-              <label class="block font-bold text-blue-700 mb-1">Telegram Chat ID Kamu (Opsional)</label>
-              <input type="text" id="set-tg-chat" placeholder="Contoh: 123456789" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-600 mb-1">Teks Pengumuman Atas</label>
-              <input type="text" id="set-announce" class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-            </div>
+      <section id="sec-vouchers" class="hidden space-y-5 text-xs">
+        <div class="bg-white rounded-2xl p-4 border space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-sm">🎟️ Generator Voucher</h3>
+            <button type="button" onclick="generateRandomVoucherCode()" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold">🎲 Generate Acak</button>
           </div>
-          <button onclick="saveStoreSettings()" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-extrabold">Simpan Pengaturan & Telegram</button>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <input type="text" id="v-code" placeholder="KODE VOUCHER *" class="px-3 py-2 rounded-xl border uppercase font-extrabold text-blue-700" />
+            <select id="v-type" class="px-3 py-2 rounded-xl border font-bold bg-white"><option value="fixed">Potongan Rp</option><option value="percent">Persen (%)</option></select>
+            <input type="number" id="v-val" placeholder="Nilai Diskon *" class="px-3 py-2 rounded-xl border font-bold" />
+            <input type="number" id="v-min" value="10000" placeholder="Min. Belanja" class="px-3 py-2 rounded-xl border" />
+          </div>
+          <button onclick="createVoucher()" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-extrabold">+ Buat Voucher</button>
+          <div id="admin-vouchers-list" class="grid sm:grid-cols-2 gap-2 pt-2 border-t"></div>
         </div>
 
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-xs">
-          <h3 class="font-extrabold text-sm text-slate-900">❓ Tambah Pertanyaan FAQ Baru</h3>
+        <div class="bg-white rounded-2xl p-4 border space-y-2.5">
+          <h3 class="font-extrabold text-sm">🖼️ Kelola Banner Promo</h3>
           <div class="grid sm:grid-cols-3 gap-2">
-            <select id="new-faq-cat" class="px-3 py-2 rounded-xl border border-slate-200 font-bold">
-              <option value="UMUM">Kategori: UMUM</option>
-              <option value="LANGGANAN">Kategori: LANGGANAN</option>
-            </select>
-            <input type="text" id="new-faq-q" placeholder="Pertanyaan..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200" />
+            <input type="text" id="b-badge" placeholder="Badge (PROMO)" class="px-3 py-2 rounded-xl border" />
+            <input type="text" id="b-title" placeholder="Judul Banner *" class="sm:col-span-2 px-3 py-2 rounded-xl border font-bold" />
           </div>
-          <textarea id="new-faq-a" rows="2" placeholder="Jawaban lengkap..." class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
-          <button onclick="addFaq()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-extrabold">+ Tambah FAQ</button>
-          <div id="admin-faq-list" class="space-y-2 pt-3 border-t border-slate-100"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3 text-xs">
-          <h3 class="font-extrabold text-sm text-slate-900">⭐ Moderasi Ulasan Pelanggan</h3>
-          <div id="admin-reviews-list" class="space-y-2"></div>
+          <div class="grid sm:grid-cols-3 gap-2">
+            <input type="text" id="b-sub" placeholder="Subjudul..." class="sm:col-span-2 px-3 py-2 rounded-xl border" />
+            <select id="b-cat" class="px-3 py-2 rounded-xl border font-bold bg-white"><option value="Semua">Semua</option><option value="AI">AI</option><option value="Streaming">Streaming</option><option value="Editing">Editing</option></select>
+          </div>
+          <button onclick="createBanner()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-extrabold">+ Tambah Banner</button>
+          <div id="admin-banners-list" class="space-y-2 pt-2 border-t"></div>
         </div>
       </section>
 
+      <section id="sec-payments" class="hidden space-y-4">
+        <div id="admin-payments-list" class="grid sm:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <section id="sec-content" class="hidden space-y-5 text-xs">
+        <div class="bg-white rounded-2xl p-4 border space-y-3">
+          <h3 class="font-extrabold text-sm">🤖 Pengaturan Toko & Bot Telegram</h3>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <input type="text" id="set-wa" placeholder="No. WA Admin (628xxx)" class="px-3 py-2 rounded-xl border" />
+            <input type="text" id="set-hours" placeholder="Jam Operasional" class="px-3 py-2 rounded-xl border" />
+            <input type="text" id="set-tg-token" placeholder="Telegram Bot Token" class="px-3 py-2 rounded-xl border" />
+            <input type="text" id="set-tg-chat" placeholder="Telegram Chat ID" class="px-3 py-2 rounded-xl border" />
+            <input type="text" id="set-announce" placeholder="Teks Pengumuman Atas" class="sm:col-span-2 px-3 py-2 rounded-xl border" />
+          </div>
+          <button onclick="saveStoreSettings()" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white font-extrabold">Simpan Pengaturan</button>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border space-y-2.5">
+          <h3 class="font-extrabold text-sm">❓ FAQ & Ulasan</h3>
+          <div class="grid sm:grid-cols-3 gap-2">
+            <select id="new-faq-cat" class="px-3 py-2 rounded-xl border font-bold"><option value="UMUM">UMUM</option><option value="LANGGANAN">LANGGANAN</option></select>
+            <input type="text" id="new-faq-q" placeholder="Pertanyaan..." class="sm:col-span-2 px-3 py-2 rounded-xl border" />
+          </div>
+          <input type="text" id="new-faq-a" placeholder="Jawaban..." class="w-full px-3 py-2 rounded-xl border" />
+          <button onclick="addFaq()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-extrabold">+ Tambah FAQ</button>
+          <div id="admin-faq-list" class="space-y-2 pt-2 border-t"></div>
+          <div id="admin-reviews-list" class="space-y-2 pt-2 border-t"></div>
+        </div>
+      </section>
     </main>
   </div>
-
-  <!-- MODAL PREVIEW BUKTI TRANSFER -->
   <div id="proof-modal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-3 max-w-md w-full" onclick="event.stopPropagation()">
-      <div class="flex justify-between items-center mb-2">
-        <span class="font-extrabold text-xs">Bukti Transfer Pembeli</span>
-        <button onclick="document.getElementById('proof-modal').classList.add('hidden')" class="px-2 py-1 bg-slate-100 rounded-lg text-xs font-bold">Tutup</button>
-      </div>
-      <img id="proof-modal-img" src="" class="w-full max-h-[75vh] object-contain rounded-xl bg-slate-100" />
-    </div>
+    <img id="proof-modal-img" src="" class="max-w-md w-full max-h-[80vh] object-contain rounded-2xl bg-white p-2" />
   </div>
-
   <script>
     const cfg = window.POPIFY_CONFIG || {};
     const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
     const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    let adminProducts = [], variantCostMap = {}, cachedOrders = [], currentOrderFilter = 'ALL';
 
-    let adminProducts = [];
-    let variantCostMap = {};
-    let cachedOrders = [];
-
-    async function checkAdminSession() {
-      const { data: { session } } = await db.auth.getSession();
-      if (session?.user) showDashboard(session.user);
-    }
-
+    async function checkAdminSession() { const { data: { session } } = await db.auth.getSession(); if (session?.user) showDashboard(session.user); }
     async function adminLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('adm-email').value.trim();
-      const password = document.getElementById('adm-pass').value;
-      const btn = document.getElementById('btn-adm-login');
-      btn.disabled = true;
-      btn.textContent = 'Memeriksa...';
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
-      btn.disabled = false;
-      btn.textContent = 'Masuk Dashboard';
+      const { data, error } = await db.auth.signInWithPassword({ email: document.getElementById('adm-email').value.trim(), password: document.getElementById('adm-pass').value });
       if (error) return alert('Login gagal: ' + error.message);
       showDashboard(data.user);
     }
-
     async function adminLogout() { await db.auth.signOut(); location.reload(); }
-
     async function showDashboard(user) {
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('dashboard-screen').classList.remove('hidden');
-      document.getElementById('adm-user-email').textContent = user.email;
-      await loadAdminProducts();
-      await loadOrders();
-      loadPayments();
-      loadContentTab();
+      await loadAdminProducts(); await loadOrders(); loadVouchersAndBanners(); loadPayments(); loadContentTab();
     }
-
     function switchTab(tab) {
-      ['orders', 'payments', 'products', 'content'].forEach(t => {
+      ['orders', 'products', 'vouchers', 'payments', 'content'].forEach(t => {
         document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab);
-        document.getElementById('tab-' + t).className = t === tab
-          ? 'adm-tab px-3.5 py-2 rounded-xl bg-blue-600 text-white shrink-0'
-          : 'adm-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0';
+        document.getElementById('tab-' + t).className = t === tab ? 'adm-tab px-3 py-2 rounded-xl bg-blue-600 text-white shrink-0' : 'adm-tab px-3 py-2 rounded-xl bg-slate-100 text-slate-600 shrink-0';
       });
     }
-
+    function setOrderFilter(st) {
+      currentOrderFilter = st;
+      document.querySelectorAll('.of-btn').forEach(b => b.className = b.dataset.of === st ? 'of-btn px-3 py-1.5 rounded-xl bg-slate-900 text-white shrink-0' : 'of-btn px-3 py-1.5 rounded-xl bg-white border text-slate-600 shrink-0');
+      renderOrdersList();
+    }
     async function loadOrders() {
-      const { data } = await db.from('orders').select('*').order('created_at', { ascending: false }).limit(60);
+      const { data } = await db.from('orders').select('*').order('created_at', { ascending: false }).limit(80);
       cachedOrders = data || [];
-      document.getElementById('stat-pending-orders').textContent = cachedOrders.filter(o => o.status === 'Menunggu Verifikasi' || o.status === 'Menunggu Pembayaran').length;
-
-      const completed = cachedOrders.filter(o => o.status === 'Selesai / Lunas');
-      const rev = completed.reduce((s, o) => s + (o.total || 0), 0);
-      let totalCost = 0;
-      completed.forEach(o => {
-        (o.items || []).forEach(i => {
-          totalCost += (variantCostMap[i.variant_id] || 0) * (i.qty || 1);
-        });
-      });
-
+      document.getElementById('stat-pending-orders').textContent = cachedOrders.filter(o => o.status === 'Menunggu Verifikasi').length;
+      const done = cachedOrders.filter(o => o.status === 'Selesai / Lunas');
+      const rev = done.reduce((s, o) => s + (o.total || 0), 0);
+      let cost = 0;
+      done.forEach(o => (o.items || []).forEach(i => cost += (variantCostMap[i.variant_id] || 0) * (i.qty || 1)));
       document.getElementById('stat-revenue').textContent = rp(rev);
-      document.getElementById('stat-cost').textContent = rp(totalCost);
-      document.getElementById('stat-profit').textContent = rp(Math.max(0, rev - totalCost));
-
-      const box = document.getElementById('admin-orders-list');
-      if (!cachedOrders.length) {
-        box.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-xs text-slate-400">Belum ada pesanan masuk.</div>`;
-        return;
-      }
-
-      box.innerHTML = cachedOrders.map(o => {
-        const itemsHtml = (o.items || []).map(i => `• ${i.product_name} — ${i.variant_name} (${i.qty}x)`).join('<br/>');
-        const dateStr = new Date(o.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
-        return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-              <div>
-                <span class="font-extrabold text-slate-900 text-sm">${o.order_code}</span>
-                <span class="text-[11px] text-slate-400 ml-2">${dateStr}</span>
-                <div class="text-slate-600 font-semibold mt-0.5">Pembeli: ${o.customer_name || '-'}</div>
-              </div>
-              <div class="text-right">
-                <div class="font-extrabold text-sm text-blue-600">${rp(o.total)}</div>
-                <div class="text-[10px] font-bold text-slate-500">via ${o.payment_method || '-'}</div>
-              </div>
-            </div>
-
-            <div class="bg-slate-50 p-2.5 rounded-xl text-slate-700 leading-relaxed">${itemsHtml}</div>
-
-            <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-              ${o.proof_url ? `<button onclick="viewProof('${o.proof_url}')" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold text-center hover:bg-indigo-100">🖼️ Lihat Bukti Bayar</button>` : '<span class="text-slate-400 italic">Tanpa bukti foto</span>'}
-              <select id="status-${o.id}" class="px-3 py-2 rounded-xl border border-slate-200 font-bold bg-white">
-                <option value="Menunggu Verifikasi" ${o.status === 'Menunggu Verifikasi' ? 'selected' : ''}>⏳ Menunggu Verifikasi</option>
-                <option value="Diproses" ${o.status === 'Diproses' ? 'selected' : ''}>⚙️ Diproses</option>
-                <option value="Selesai / Lunas" ${o.status === 'Selesai / Lunas' ? 'selected' : ''}>✅ Selesai / Lunas</option>
-                <option value="Ditolak" ${o.status === 'Ditolak' ? 'selected' : ''}>❌ Ditolak</option>
-              </select>
-            </div>
-
-            <div class="flex gap-2">
-              <input type="text" id="note-${o.id}" value="${(o.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Kirim data akun / link aktivasi / catatan ke pembeli..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200" />
-              <button onclick="updateOrderStatus('${o.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shrink-0">Simpan</button>
-            </div>
+      document.getElementById('stat-cost').textContent = rp(cost);
+      document.getElementById('stat-profit').textContent = rp(Math.max(0, rev - cost));
+      renderOrdersList();
+    }
+    function renderOrdersList() {
+      const list = currentOrderFilter === 'ALL' ? cachedOrders : cachedOrders.filter(o => o.status === currentOrderFilter);
+      document.getElementById('admin-orders-list').innerHTML = !list.length ? '<div class="bg-white p-6 rounded-2xl text-center text-xs text-slate-400">Kosong.</div>' : list.map(o => `
+        <div class="bg-white rounded-2xl p-4 border space-y-2.5 text-xs">
+          <div class="flex justify-between items-start border-b pb-2">
+            <div><span class="font-extrabold text-sm">${o.order_code}</span><div class="text-slate-600 font-semibold">${o.customer_name || '-'}</div></div>
+            <div class="text-right"><div class="font-extrabold text-blue-600">${rp(o.total)}</div><div class="text-[10px] text-slate-500">${o.payment_method || '-'}</div></div>
           </div>
-        `;
-      }).join('');
+          <div class="bg-slate-50 p-2 rounded-xl">${(o.items || []).map(i => `• ${i.product_name} (${i.variant_name}) x${i.qty}`).join('<br/>')}</div>
+          <div class="flex gap-2">
+            ${o.proof_url ? `<button onclick="document.getElementById('proof-modal-img').src='${o.proof_url}';document.getElementById('proof-modal').classList.remove('hidden')" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold">🖼️ Bukti</button>` : ''}
+            <select id="status-${o.id}" class="flex-1 px-3 py-2 rounded-xl border font-bold bg-white">
+              <option value="Menunggu Verifikasi" ${o.status === 'Menunggu Verifikasi' ? 'selected' : ''}>⏳ Menunggu Verifikasi</option>
+              <option value="Diproses" ${o.status === 'Diproses' ? 'selected' : ''}>⚙️ Diproses</option>
+              <option value="Selesai / Lunas" ${o.status === 'Selesai / Lunas' ? 'selected' : ''}>✅ Selesai / Lunas</option>
+              <option value="Ditolak" ${o.status === 'Ditolak' ? 'selected' : ''}>❌ Ditolak</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="note-${o.id}" value="${(o.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Kirim data akun / catatan ke pembeli..." class="flex-1 px-3 py-2 rounded-xl border" />
+            <button onclick="updateOrderStatus('${o.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">Simpan</button>
+          </div>
+        </div>
+      `).join('');
     }
-
-    function viewProof(url) {
-      document.getElementById('proof-modal-img').src = url;
-      document.getElementById('proof-modal').classList.remove('hidden');
+    function exportOrdersCsv() {
+      const rows = [['Kode', 'Pembeli', 'Metode', 'Total', 'Status'], ...cachedOrders.map(o => [o.order_code, `"${o.customer_name || ''}"`, o.payment_method, o.total, o.status])];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }));
+      a.download = 'Laporan_POPIFY.csv'; a.click();
     }
-
     async function updateOrderStatus(orderId) {
       const status = document.getElementById('status-' + orderId).value;
       const admin_note = document.getElementById('note-' + orderId).value.trim();
       const orderObj = cachedOrders.find(o => o.id === orderId);
-
       let deductFlag = orderObj ? orderObj.stock_deducted : false;
       if (status === 'Selesai / Lunas' && orderObj && !orderObj.stock_deducted) {
-        for (const item of (orderObj.items || [])) {
-          if (item.variant_id) {
-            await db.rpc('decrement_variant_stock', { p_variant_id: item.variant_id, p_qty: item.qty || 1 });
-          }
-        }
+        for (const item of (orderObj.items || [])) if (item.variant_id) await db.rpc('decrement_variant_stock', { p_variant_id: item.variant_id, p_qty: item.qty || 1 });
         deductFlag = true;
       }
-
-      const { error } = await db.from('orders').update({ status, admin_note, stock_deducted: deductFlag }).eq('id', orderId);
-      if (error) return alert('Gagal update: ' + error.message);
-      alert('Status pesanan diperbarui' + (deductFlag && !orderObj.stock_deducted ? ' & stok otomatis dikurangi!' : '!'));
-      await loadAdminProducts();
-      await loadOrders();
+      await db.from('orders').update({ status, admin_note, stock_deducted: deductFlag }).eq('id', orderId);
+      alert('Pesanan diupdate!'); await loadAdminProducts(); await loadOrders();
     }
-
+    async function loadAdminProducts() {
+      const { data } = await db.from('products').select('*, product_variants(*)').order('sort_order');
+      adminProducts = data || []; variantCostMap = {};
+      adminProducts.forEach(p => (p.product_variants || []).forEach(v => variantCostMap[v.id] = v.cost_price || 0));
+      document.getElementById('nv-product-id').innerHTML = adminProducts.map(p => `<option value="${p.id}">${p.name} (${p.category})</option>`).join('');
+      renderAdminProducts();
+    }
+    async function createNewProduct() {
+      const name = document.getElementById('np-name').value.trim();
+      if (!name) return alert('Isi nama aplikasi.');
+      const { error } = await db.from('products').insert({ name, category: document.getElementById('np-cat').value, badge: document.getElementById('np-badge').value.trim(), image_url: document.getElementById('np-logo').value.trim(), short_desc: document.getElementById('np-desc').value.trim(), is_bestseller: document.getElementById('np-best').checked, sort_order: adminProducts.length + 1 });
+      if (error) return alert(error.message);
+      document.getElementById('np-name').value = ''; alert('Produk ditambahkan!'); await loadAdminProducts();
+    }
+    async function createNewVariant() {
+      const product_id = document.getElementById('nv-product-id').value, name = document.getElementById('nv-name').value.trim(), sell_price = Number(document.getElementById('nv-sell').value || 0);
+      if (!name || !sell_price) return alert('Isi nama paket & harga jual.');
+      const { error } = await db.from('product_variants').insert({ product_id, name, duration: document.getElementById('nv-duration').value.trim() || '30 Hari', account_type: 'Premium', cost_price: Number(document.getElementById('nv-cost').value || 0), sell_price, stock: Number(document.getElementById('nv-stock').value || 0), warranty: 'Full Garansi', description: document.getElementById('nv-desc').value.trim(), terms: 'Ikuti panduan admin.' });
+      if (error) return alert(error.message);
+      document.getElementById('nv-name').value = ''; document.getElementById('nv-sell').value = ''; alert('Variasi ditambahkan!'); await loadAdminProducts();
+    }
+    function renderAdminProducts() {
+      const q = document.getElementById('adm-prod-search').value.toLowerCase().trim();
+      document.getElementById('admin-products-list').innerHTML = adminProducts.filter(p => !q || p.name.toLowerCase().includes(q)).map(p => `
+        <div class="bg-white rounded-2xl p-4 border space-y-2 text-xs">
+          <div class="font-extrabold text-sm">${p.name} <span class="text-[10px] bg-slate-100 px-2 py-0.5 rounded">${p.category}</span></div>
+          ${(p.product_variants || []).map(v => `
+            <div class="p-2.5 rounded-xl bg-slate-50 border space-y-1.5">
+              <div class="grid grid-cols-12 gap-1.5 items-center">
+                <input type="text" id="vn-${v.id}" value="${(v.name || '').replace(/"/g, '&quot;')}" class="col-span-12 sm:col-span-4 px-2 py-1 rounded border bg-white font-bold" />
+                <input type="number" id="vc-${v.id}" value="${v.cost_price}" class="col-span-4 sm:col-span-2 px-2 py-1 rounded border bg-white" />
+                <input type="number" id="vs-${v.id}" value="${v.sell_price}" class="col-span-4 sm:col-span-2 px-2 py-1 rounded border bg-white font-bold text-blue-600" />
+                <input type="number" id="vk-${v.id}" value="${v.stock}" class="col-span-4 sm:col-span-2 px-2 py-1 rounded border bg-white font-bold" />
+                <div class="col-span-12 sm:col-span-2 flex gap-1">
+                  <button onclick="saveVariant('${v.id}')" class="flex-1 py-1 bg-slate-900 text-white rounded font-bold">Simpan</button>
+                  <button onclick="deleteVariant('${v.id}')" class="px-2 py-1 bg-rose-100 text-rose-700 rounded font-bold">✕</button>
+                </div>
+              </div>
+              <input type="text" id="vd-${v.id}" value="${(v.description || '').replace(/"/g, '&quot;')}" placeholder="Deskripsi paket..." class="w-full px-2 py-1 rounded border bg-white text-[11px]" />
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+    async function saveVariant(vid) {
+      await db.from('product_variants').update({ name: document.getElementById('vn-' + vid).value.trim(), cost_price: Number(document.getElementById('vc-' + vid).value || 0), sell_price: Number(document.getElementById('vs-' + vid).value || 0), stock: Number(document.getElementById('vk-' + vid).value || 0), description: document.getElementById('vd-' + vid).value.trim() }).eq('id', vid);
+      alert('Tersimpan!');
+    }
+    async function deleteVariant(vid) { if (confirm('Hapus variasi?')) { await db.from('product_variants').delete().eq('id', vid); loadAdminProducts(); } }
+    function generateRandomVoucherCode() { document.getElementById('v-code').value = 'POPIFY-' + Math.random().toString(36).substring(2, 7).toUpperCase(); }
+    async function loadVouchersAndBanners() {
+      const [vRes, bRes] = await Promise.all([db.from('vouchers').select('*').order('created_at', { ascending: false }), db.from('banners').select('*').order('sort_order')]);
+      document.getElementById('admin-vouchers-list').innerHTML = (vRes.data || []).map(v => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center">
+          <div><div class="font-extrabold text-blue-700">${v.code}</div><div class="text-[10px]">Diskon: ${v.discount_type === 'percent' ? v.discount_value + '%' : rp(v.discount_value)}</div></div>
+          <button onclick="deleteVoucher('${v.id}')" class="px-2 py-1 bg-rose-100 text-rose-700 rounded font-bold">Hapus</button>
+        </div>
+      `).join('');
+      document.getElementById('admin-banners-list').innerHTML = (bRes.data || []).map(b => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center">
+          <div class="font-bold">${b.title}</div>
+          <button onclick="deleteBanner('${b.id}')" class="text-rose-600 font-bold">Hapus</button>
+        </div>
+      `).join('');
+    }
+    async function createVoucher() {
+      const code = document.getElementById('v-code').value.trim().toUpperCase(), discount_value = Number(document.getElementById('v-val').value || 0);
+      if (!code || !discount_value) return alert('Isi kode & diskon.');
+      await db.from('vouchers').insert({ code, discount_type: document.getElementById('v-type').value, discount_value, min_purchase: Number(document.getElementById('v-min').value || 0), is_active: true });
+      document.getElementById('v-code').value = ''; alert('Voucher aktif!'); loadVouchersAndBanners();
+    }
+    async function deleteVoucher(id) { await db.from('vouchers').delete().eq('id', id); loadVouchersAndBanners(); }
+    async function createBanner() {
+      const title = document.getElementById('b-title').value.trim(); if (!title) return;
+      await db.from('banners').insert({ badge_text: document.getElementById('b-badge').value.trim() || 'PROMO', title, subtitle: document.getElementById('b-sub').value.trim(), target_category: document.getElementById('b-cat').value, cta_text: 'Belanja Sekarang', is_active: true });
+      document.getElementById('b-title').value = ''; loadVouchersAndBanners();
+    }
+    async function deleteBanner(id) { await db.from('banners').delete().eq('id', id); loadVouchersAndBanners(); }
     async function loadPayments() {
       const { data } = await db.from('payment_methods').select('*').order('sort_order');
       document.getElementById('admin-payments-list').innerHTML = (data || []).map(pm => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-sm text-slate-900">${pm.name}</span>
-            <label class="flex items-center gap-1.5 font-bold text-slate-600">
-              <input type="checkbox" id="pm-act-${pm.id}" ${pm.is_active ? 'checked' : ''} /> Aktif
-            </label>
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500">Nomor Rekening / E-Wallet</label>
-            <input type="text" id="pm-num-${pm.id}" value="${pm.account_number || ''}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 mt-0.5" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500">Atas Nama</label>
-            <input type="text" id="pm-holder-${pm.id}" value="${pm.account_name || ''}" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 mt-0.5" />
-          </div>
-          ${pm.type === 'QRIS' ? `
-            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-2">
-              <div class="font-bold text-[11px] text-blue-700">Gambar QRIS Toko:</div>
-              ${pm.qris_url ? `<img src="${pm.qris_url}" class="w-32 h-32 object-contain rounded-lg bg-white p-1 border" />` : '<div class="text-[10px] text-slate-400">Belum ada gambar QRIS di-upload</div>'}
-              <input type="file" id="qris-file-${pm.id}" accept="image/*" class="w-full text-[11px]" />
-            </div>
-          ` : ''}
-          <button onclick="savePaymentMethod('${pm.id}', '${pm.type}')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-extrabold">Simpan ${pm.name}</button>
+        <div class="bg-white rounded-2xl p-4 border space-y-2 text-xs">
+          <div class="flex justify-between font-extrabold"><span>${pm.name}</span><label><input type="checkbox" id="pm-act-${pm.id}" ${pm.is_active ? 'checked' : ''} /> Aktif</label></div>
+          <input type="text" id="pm-num-${pm.id}" value="${pm.account_number || ''}" class="w-full px-3 py-1.5 rounded-xl border" />
+          <input type="text" id="pm-holder-${pm.id}" value="${pm.account_name || ''}" class="w-full px-3 py-1.5 rounded-xl border" />
+          ${pm.type === 'QRIS' ? `<input type="file" id="qris-file-${pm.id}" accept="image/*" class="w-full text-[11px]" />` : ''}
+          <button onclick="savePaymentMethod('${pm.id}', '${pm.type}')" class="w-full py-2 rounded-xl bg-blue-600 text-white font-extrabold">Simpan</button>
         </div>
       `).join('');
     }
-
     async function savePaymentMethod(id, type) {
-      const payload = {
-        account_number: document.getElementById('pm-num-' + id).value.trim(),
-        account_name: document.getElementById('pm-holder-' + id).value.trim(),
-        is_active: document.getElementById('pm-act-' + id).checked
-      };
-
+      const payload = { account_number: document.getElementById('pm-num-' + id).value.trim(), account_name: document.getElementById('pm-holder-' + id).value.trim(), is_active: document.getElementById('pm-act-' + id).checked };
       if (type === 'QRIS') {
-        const fInput = document.getElementById('qris-file-' + id);
-        if (fInput && fInput.files.length) {
-          const file = fInput.files[0];
-          const fileName = `qris_${Date.now()}.${file.name.split('.').pop()}`;
-          const { error: upErr } = await db.storage.from('payment-proofs').upload(fileName, file);
-          if (upErr) return alert('Gagal upload QRIS: ' + upErr.message);
-          const { data: pub } = db.storage.from('payment-proofs').getPublicUrl(fileName);
-          payload.qris_url = pub.publicUrl;
+        const f = document.getElementById('qris-file-' + id);
+        if (f && f.files.length) {
+          const fn = `qris_${Date.now()}.${f.files[0].name.split('.').pop()}`;
+          await db.storage.from('payment-proofs').upload(fn, f.files[0]);
+          payload.qris_url = db.storage.from('payment-proofs').getPublicUrl(fn).data.publicUrl;
         }
       }
-
-      const { error } = await db.from('payment_methods').update(payload).eq('id', id);
-      if (error) return alert('Gagal simpan: ' + error.message);
-      alert('Metode pembayaran berhasil disimpan!');
-      loadPayments();
+      await db.from('payment_methods').update(payload).eq('id', id); alert('Tersimpan!'); loadPayments();
     }
-
-    async function loadAdminProducts() {
-      const { data } = await db.from('products').select('*, product_variants(*)').order('sort_order');
-      adminProducts = data || [];
-      variantCostMap = {};
-      adminProducts.forEach(p => (p.product_variants || []).forEach(v => { variantCostMap[v.id] = v.cost_price || 0; }));
-      renderAdminProducts();
-    }
-
-    function renderAdminProducts() {
-      const q = document.getElementById('adm-prod-search').value.toLowerCase().trim();
-      const filtered = adminProducts.filter(p => !q || p.name.toLowerCase().includes(q));
-      document.getElementById('admin-products-list').innerHTML = filtered.map(p => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-sm text-slate-900">${p.name}</span>
-            <span class="text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded">${p.category}</span>
-          </div>
-          <div class="space-y-2">
-            ${(p.product_variants || []).map(v => `
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 grid grid-cols-12 gap-2 items-center">
-                <div class="col-span-12 sm:col-span-4 font-bold text-slate-800">${v.name}</div>
-                <div class="col-span-4 sm:col-span-2">
-                  <label class="text-[9px] text-slate-400 block">Modal</label>
-                  <input type="number" id="vc-${v.id}" value="${v.cost_price}" class="w-full px-2 py-1 rounded-lg border bg-white" />
-                </div>
-                <div class="col-span-4 sm:col-span-2">
-                  <label class="text-[9px] text-slate-400 block">Jual</label>
-                  <input type="number" id="vs-${v.id}" value="${v.sell_price}" class="w-full px-2 py-1 rounded-lg border bg-white font-bold text-blue-600" />
-                </div>
-                <div class="col-span-4 sm:col-span-2">
-                  <label class="text-[9px] text-slate-400 block">Stok</label>
-                  <input type="number" id="vk-${v.id}" value="${v.stock}" class="w-full px-2 py-1 rounded-lg border bg-white font-bold" />
-                </div>
-                <div class="col-span-12 sm:col-span-2 text-right">
-                  <button onclick="saveVariant('${v.id}')" class="w-full py-1.5 px-2 rounded-lg bg-slate-900 text-white font-bold text-[11px]">Simpan</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function saveVariant(vid) {
-      const payload = {
-        cost_price: Number(document.getElementById('vc-' + vid).value || 0),
-        sell_price: Number(document.getElementById('vs-' + vid).value || 0),
-        stock: Number(document.getElementById('vk-' + vid).value || 0)
-      };
-      const { error } = await db.from('product_variants').update(payload).eq('id', vid);
-      if (error) return alert('Gagal simpan: ' + error.message);
-      alert('Variasi berhasil diupdate!');
-    }
-
     async function loadContentTab() {
-      const [setRes, faqRes, revRes] = await Promise.all([
-        db.from('store_settings').select('*').eq('id', 1).single(),
-        db.from('faqs').select('*').order('sort_order'),
-        db.from('reviews').select('*').order('created_at', { ascending: false })
-      ]);
-
-      if (setRes.data) {
-        document.getElementById('set-wa').value = setRes.data.whatsapp_number || '';
-        document.getElementById('set-hours').value = setRes.data.operational_hours || '';
-        document.getElementById('set-announce').value = setRes.data.announcement || '';
-        document.getElementById('set-tg-token').value = setRes.data.telegram_bot_token || '';
-        document.getElementById('set-tg-chat').value = setRes.data.telegram_chat_id || '';
-      }
-
-      document.getElementById('admin-faq-list').innerHTML = (faqRes.data || []).map(f => `
-        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border">
-          <div>
-            <span class="text-[10px] font-extrabold text-blue-600">[${f.category}]</span>
-            <div class="font-bold text-slate-900">${f.question}</div>
-            <div class="text-slate-500 mt-0.5">${f.answer}</div>
-          </div>
-          <button onclick="deleteFaq('${f.id}')" class="text-rose-600 font-bold px-2">Hapus</button>
-        </div>
-      `).join('');
-
-      document.getElementById('admin-reviews-list').innerHTML = (revRes.data || []).map(r => `
-        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border">
-          <div>
-            <div class="font-bold text-slate-900">${r.customer_name} <span class="text-slate-400 font-normal">(${r.role_label})</span></div>
-            <div class="text-slate-600 mt-0.5">"${r.comment}"</div>
-          </div>
-          <button onclick="deleteReview('${r.id}')" class="text-rose-600 font-bold px-2">Hapus</button>
-        </div>
-      `).join('');
+      const [s, f, r] = await Promise.all([db.from('store_settings').select('*').eq('id', 1).single(), db.from('faqs').select('*').order('sort_order'), db.from('reviews').select('*').order('created_at', { ascending: false })]);
+      if (s.data) { document.getElementById('set-wa').value = s.data.whatsapp_number || ''; document.getElementById('set-hours').value = s.data.operational_hours || ''; document.getElementById('set-announce').value = s.data.announcement || ''; document.getElementById('set-tg-token').value = s.data.telegram_bot_token || ''; document.getElementById('set-tg-chat').value = s.data.telegram_chat_id || ''; }
+      document.getElementById('admin-faq-list').innerHTML = (f.data || []).map(x => `<div class="p-2 bg-slate-50 rounded flex justify-between"><span>${x.question}</span><button onclick="deleteFaq('${x.id}')" class="text-rose-600 font-bold">Hapus</button></div>`).join('');
+      document.getElementById('admin-reviews-list').innerHTML = (r.data || []).map(x => `<div class="p-2 bg-slate-50 rounded flex justify-between"><span>${x.customer_name}: ${x.comment}</span><button onclick="deleteReview('${x.id}')" class="text-rose-600 font-bold">Hapus</button></div>`).join('');
     }
-
     async function saveStoreSettings() {
-      const payload = {
-        whatsapp_number: document.getElementById('set-wa').value.trim(),
-        operational_hours: document.getElementById('set-hours').value.trim(),
-        announcement: document.getElementById('set-announce').value.trim(),
-        telegram_bot_token: document.getElementById('set-tg-token').value.trim(),
-        telegram_chat_id: document.getElementById('set-tg-chat').value.trim()
-      };
-      const { error } = await db.from('store_settings').update(payload).eq('id', 1);
-      if (error) return alert(error.message);
-      alert('Pengaturan toko & Telegram tersimpan!');
+      await db.from('store_settings').update({ whatsapp_number: document.getElementById('set-wa').value.trim(), operational_hours: document.getElementById('set-hours').value.trim(), announcement: document.getElementById('set-announce').value.trim(), telegram_bot_token: document.getElementById('set-tg-token').value.trim(), telegram_chat_id: document.getElementById('set-tg-chat').value.trim() }).eq('id', 1);
+      alert('Tersimpan!');
     }
-
-    async function addFaq() {
-      const category = document.getElementById('new-faq-cat').value;
-      const question = document.getElementById('new-faq-q').value.trim();
-      const answer = document.getElementById('new-faq-a').value.trim();
-      if (!question || !answer) return alert('Isi pertanyaan & jawaban FAQ.');
-      const { error } = await db.from('faqs').insert({ category, question, answer });
-      if (error) return alert(error.message);
-      document.getElementById('new-faq-q').value = '';
-      document.getElementById('new-faq-a').value = '';
-      loadContentTab();
-    }
-
+    async function addFaq() { await db.from('faqs').insert({ category: document.getElementById('new-faq-cat').value, question: document.getElementById('new-faq-q').value.trim(), answer: document.getElementById('new-faq-a').value.trim() }); loadContentTab(); }
     async function deleteFaq(id) { await db.from('faqs').delete().eq('id', id); loadContentTab(); }
     async function deleteReview(id) { await db.from('reviews').delete().eq('id', id); loadContentTab(); }
-
     checkAdminSession();
   </script>
 </body>
