@@ -621,6 +621,11 @@
     let bannerCount = 0;
     let currentBannerIdx = 0;
 
+    function copyTextQuick(val, label) {
+      if (!val) return;
+      navigator.clipboard.writeText(val);
+      alert((label || "Teks") + " berhasil disalin: " + val);
+    }
     const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 
     function openModalEl(id) { document.getElementById(id).classList.add('is-open'); }
@@ -842,7 +847,7 @@
       grid.innerHTML = filtered.map((p, idx) => {
         const variants = p.product_variants || [];
         const minPrice = variants.length ? Math.min(...variants.map(v => v.sell_price)) : 0;
-        const totalStock = variants.reduce((s, v) => s + (v.stock || 0), 0);
+        const totalStock = variants.reduce((s, v) => s + ((v.stock <= 0 ? "Habis (0)" : v.stock) || 0), 0);
         const totalSold = variants.reduce((s, v) => s + (v.sold_count || 0), 0);
 
         return `
