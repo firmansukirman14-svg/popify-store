@@ -238,6 +238,7 @@
           </div>
           <div class="flex gap-2">
             <input type="text" id="note-${o.id}" value="${(o.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Kirim data akun / catatan ke pembeli..." class="flex-1 px-3 py-2 rounded-xl border" />
+            <button type="button" onclick="copySendTarget('${o.id}')" class="px-2.5 py-2 rounded-xl bg-amber-50 text-amber-700 font-extrabold shrink-0">📩 Tujuan</button>
             <button type="button" onclick="copyAccountTemplate('${o.id}')" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 font-extrabold shrink-0">📋 Salin</button>
             <div class="flex gap-1 shrink-0 text-[10px] font-bold">
               <button type="button" onclick="applyAccountPreset('${o.id}', 'private')" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200">Private</button>
@@ -258,6 +259,15 @@
         invite: "Invite dikirim ke email pembeli | Silakan cek kotak masuk/spam lalu terima undangan"
       };
       inp.value = presets[mode] || inp.value;
+    }
+    function copySendTarget(orderId) {
+      const o = cachedOrders.find(x => x.id === orderId);
+      if (!o) return;
+      const raw = o.customer_name || "";
+      const part = raw.includes("Kirim ke:") ? raw.split("Kirim ke:")[1].trim() : raw.trim();
+      if (!part) return alert("Tujuan kirim akun belum diisi pembeli.");
+      navigator.clipboard.writeText(part);
+      alert("Tujuan kirim akun disalin: " + part);
     }
     function copyAccountTemplate(orderId) {
       const o = cachedOrders.find(x => x.id === orderId);
