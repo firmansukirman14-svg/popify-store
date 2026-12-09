@@ -1056,7 +1056,7 @@
       grid.innerHTML = filtered.map((p, idx) => {
         const variants = p.product_variants || [];
         const minPrice = variants.length ? Math.min(...variants.map(v => v.sell_price)) : 0;
-        const totalStock = variants.reduce((s, v) => s + ((v.stock <= 0 ? "Habis (0)" : v.stock) || 0), 0);
+        const totalStock = variants.reduce((s, v) => s + Math.max(0, Number(v.stock) || 0), 0);
         const totalSold = variants.reduce((s, v) => s + (v.sold_count || 0), 0);
 
         return `
