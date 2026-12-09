@@ -278,6 +278,50 @@
       navigator.clipboard.writeText(txt);
       alert("Teks detail akun " + o.order_code + " berhasil disalin!");
     }
+    function downloadVoucherCard(code, discText, labelText) {
+      const c = document.createElement("canvas");
+      c.width = 900;
+      c.height = 460;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 900, 460);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(1, "#1d4ed8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 460);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 10]);
+      ctx.strokeRect(26, 26, 848, 408);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#93c5fd";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("POPIFY.ID • VOUCHER PROMO", 64, 88);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 54px sans-serif";
+      ctx.fillText(discText || "POTONGAN SPESIAL", 64, 175);
+
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 42px monospace";
+      ctx.fillText("KODE: " + (code || "POPIFY"), 64, 255);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "26px sans-serif";
+      ctx.fillText((labelText || "Gunakan saat checkout di POPIFY.ID").slice(0, 58), 64, 325);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "20px sans-serif";
+      ctx.fillText("popify-store.vercel.app", 64, 388);
+
+      const a = document.createElement("a");
+      a.href = c.toDataURL("image/png");
+      a.download = "voucher-" + (code || "popify") + ".png";
+      a.click();
+    }
+    
     function backupStoreJson() {
       const payload = {
         exported_at: new Date().toISOString(),
