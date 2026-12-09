@@ -684,7 +684,7 @@
       const wa = storeSettings.whatsapp_number || '6283185599953';
       document.getElementById('help-wa-link').href = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin POPIFY.ID, saya butuh bantuan.')}`;
 
-      if (banRes.data?.length) renderBanners(banRes.data);
+      renderBanners(banRes.data || []);
       renderBestSellers();
       renderProducts();
       renderPaymentMethods();
