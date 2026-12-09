@@ -10,13 +10,78 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; color: #0F172A; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .glass-nav { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
     .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05); }
-    @keyframes slideUpToast { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-    .toast-anim { animation: slideUpToast 0.35s ease-out; }
+
+    /* ANIMASI POP-UP MODAL HALUS (SPRING / SMOOTH TRANSITION) */
+    .modal-backdrop {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal-panel {
+      transform: translateY(28px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .modal-backdrop.is-open .modal-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* ANIMASI KARTU PRODUK & POPUP BANTUAN */
+    .product-card {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.2s ease;
+    }
+    .product-card:active { transform: scale(0.97); }
+    @media (hover: hover) {
+      .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.14);
+      }
+    }
+
+    .help-box {
+      transform: translateY(14px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .help-box.is-open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes slideUpToast {
+      0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-anim { animation: slideUpToast 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes fadeUpCard {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUpCard 0.32s ease-out both; }
   </style>
 </head>
 <body class="pb-24 sm:pb-12">
@@ -26,10 +91,9 @@
     <span id="top-announcement">⚡ Garansi Jelas • Proses Kilat 1–15 Menit • Harga Terjangkau</span>
   </div>
 
-  <!-- STICKY HEADER (SUPER RAPI & LEGA DI HP) -->
+  <!-- STICKY HEADER -->
   <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-3.5 sm:px-4 h-15 py-2.5 flex items-center justify-between gap-2">
-      <!-- Brand -->
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-4 py-2.5 flex items-center justify-between gap-2">
       <a href="#beranda" class="flex items-center gap-2 shrink-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-blue-600/25">
           P
@@ -40,7 +104,6 @@
         </div>
       </a>
 
-      <!-- Desktop Nav -->
       <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
         <a href="#katalog" class="hover:text-blue-600 transition">Katalog</a>
         <a href="#tentang" class="hover:text-blue-600 transition">Tentang</a>
@@ -48,22 +111,20 @@
         <a href="#faq" class="hover:text-blue-600 transition">FAQ</a>
       </nav>
 
-      <!-- Right Actions (Compact & Muat Sempurna di Layar HP) -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button onclick="openOrdersModal()" class="hidden sm:flex relative px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold items-center gap-1.5 transition">
           <span>🧾</span>
           <span>Pesanan</span>
         </button>
 
-        <button onclick="openCartModal()" class="relative p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition">
+        <button onclick="openCartModal()" class="relative p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition active:scale-95">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
           <span id="cart-count" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
         </button>
 
-        <!-- Auth Guest: 1 tombol di HP, 2 tombol di layar lebar -->
         <div id="auth-guest-btns" class="flex items-center gap-1.5">
           <button onclick="openAuthModal('login')" class="hidden sm:inline-block px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition">MASUK</button>
-          <button onclick="openAuthModal('login')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition">
+          <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition active:scale-95">
             <span class="sm:hidden">Masuk</span>
             <span class="hidden sm:inline">DAFTAR</span>
           </button>
@@ -82,23 +143,24 @@
     </div>
   </header>
 
-  <!-- HERO BANNER CAROUSEL -->
+  <!-- HERO BANNER CAROUSEL (AUTO-SLIDE MULUS + INDIKATOR TITIK) -->
   <section id="beranda" class="max-w-6xl mx-auto px-4 pt-4">
-    <div id="banner-container" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory"></div>
+    <div id="banner-container" onscroll="updateBannerDots()" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory scroll-smooth"></div>
+    <div id="banner-dots" class="flex items-center justify-center gap-1.5 mt-2.5"></div>
   </section>
 
   <!-- FLASH SALE & TERLARIS STRIP -->
-  <section class="max-w-6xl mx-auto px-4 pt-5">
+  <section class="max-w-6xl mx-auto px-4 pt-4">
     <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 rounded-2xl p-4 text-white shadow-md">
       <div class="flex items-center justify-between gap-2 mb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-base">⚡</span>
-          <div>
-            <h2 class="text-xs sm:text-sm font-extrabold tracking-wide uppercase text-amber-400">Flash Deal & Terlaris Hari Ini</h2>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-base shrink-0">⚡</span>
+          <div class="min-w-0">
+            <h2 class="text-xs sm:text-sm font-extrabold tracking-wide uppercase text-amber-400 truncate">Flash Deal & Terlaris Hari Ini</h2>
             <p class="text-[10px] text-slate-300">Harga spesial berakhir dalam:</p>
           </div>
         </div>
-        <div id="flash-timer" class="bg-rose-600 text-white font-mono font-extrabold text-xs px-2.5 py-1 rounded-lg tracking-wider shadow">
+        <div id="flash-timer" class="bg-rose-600 text-white font-mono font-extrabold text-xs px-2.5 py-1 rounded-lg tracking-wider shadow shrink-0">
           05:59:59
         </div>
       </div>
@@ -106,13 +168,21 @@
     </div>
   </section>
 
-  <!-- SEARCH & CATEGORY FILTER -->
+  <!-- SEARCH, SORT & CATEGORY FILTER -->
   <section id="katalog" class="max-w-6xl mx-auto px-4 pt-6">
-    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-      <div class="relative flex-1">
-        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
-        <input type="text" id="search-input" oninput="renderProducts()" placeholder="Cari Netflix, ChatGPT, Canva, CapCut, Gemini..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-blue-500 card-shadow" />
+    <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+      <div class="flex gap-2 flex-1">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+          <input type="text" id="search-input" oninput="renderProducts()" placeholder="Cari Netflix, ChatGPT, Canva..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-blue-500 card-shadow" />
+        </div>
+        <select id="sort-select" onchange="renderProducts()" class="px-2.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 card-shadow focus:outline-none shrink-0">
+          <option value="default">Urutkan: Populer</option>
+          <option value="cheapest">Termurah</option>
+          <option value="bestseller">Terlaris</option>
+        </select>
       </div>
+
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills">
         <button onclick="setCategory('Semua')" data-cat="Semua" class="cat-pill active px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shrink-0 transition">Semua (35)</button>
         <button onclick="setCategory('AI')" data-cat="AI" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">🤖 AI</button>
@@ -134,61 +204,61 @@
 
   <!-- TENTANG POPIFY.ID & KEPERCAYAAN INSTANSI -->
   <section id="tentang" class="max-w-6xl mx-auto px-4 pt-12">
-    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 card-shadow">
+    <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-8 card-shadow">
       <div class="grid md:grid-cols-2 gap-6 items-center">
         <div>
           <span class="inline-block text-[11px] font-extrabold text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase tracking-wider">Tentang POPIFY.ID</span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Platform Layanan Digital & Aplikasi Premium Terpercaya</h2>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-2">Platform Layanan Digital & Aplikasi Premium Terpercaya</h2>
           <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
             <strong>POPIFY.ID</strong> hadir menyediakan akses aplikasi produktivitas, AI, editing, hingga hiburan digital dengan harga terjangkau, proses aktivasi cepat, serta dukungan garansi yang transparan untuk pelajar, kreator, hingga profesional.
           </p>
-          <div class="grid grid-cols-3 gap-3 mt-5">
+          <div class="grid grid-cols-3 gap-2.5 mt-5">
             <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
-              <div class="text-lg sm:text-xl font-extrabold text-blue-600">35+</div>
-              <div class="text-[11px] font-semibold text-slate-500">Aplikasi Resmi</div>
+              <div class="text-base sm:text-xl font-extrabold text-blue-600">35+</div>
+              <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Aplikasi Resmi</div>
             </div>
             <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
-              <div class="text-lg sm:text-xl font-extrabold text-emerald-600">8.500+</div>
-              <div class="text-[11px] font-semibold text-slate-500">Order Terjual</div>
+              <div class="text-base sm:text-xl font-extrabold text-emerald-600">8.500+</div>
+              <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Order Terjual</div>
             </div>
             <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
-              <div class="text-lg sm:text-xl font-extrabold text-amber-500">4.9★</div>
-              <div class="text-[11px] font-semibold text-slate-500">Kepuasan User</div>
+              <div class="text-base sm:text-xl font-extrabold text-amber-500">4.9★</div>
+              <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Kepuasan User</div>
             </div>
           </div>
         </div>
 
         <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-blue-400">Dipercaya Pengguna Dari Berbagai Kalangan</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-blue-400">Dipercaya Pengguna Dari Berbagai Kalangan</div>
           <h3 class="text-base sm:text-lg font-bold mt-1">Digunakan oleh Pelajar, Kampus & Instansi</h3>
-          <p class="text-xs text-slate-300 mt-1">Banyak pelanggan kami berasal dari lingkungan pendidikan, perkantoran, dan lembaga berikut untuk mendukung riset, desain, dan rapat online:</p>
-          <div class="grid grid-cols-2 gap-2.5 mt-4 text-xs">
-            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
-              <span class="text-lg">🎓</span>
-              <div>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">Banyak pelanggan kami berasal dari lingkungan pendidikan, perkantoran, dan lembaga berikut untuk mendukung riset, desain, dan rapat online:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4 text-xs">
+            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
+              <span class="text-xl shrink-0">🎓</span>
+              <div class="min-w-0">
                 <div class="font-bold">Universitas & Kampus</div>
-                <div class="text-[10px] text-slate-300">UI, ITB, UGM, Unpad, Unsil & PTN/PTS</div>
+                <div class="text-[11px] text-slate-300">UI, ITB, UGM, Unpad, Unsil & PTN/PTS</div>
               </div>
             </div>
-            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
-              <span class="text-lg">🏫</span>
-              <div>
+            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
+              <span class="text-xl shrink-0">🏫</span>
+              <div class="min-w-0">
                 <div class="font-bold">Sekolah & Guru</div>
-                <div class="text-[10px] text-slate-300">SMA, SMK, MA & Lembaga Bimbel</div>
+                <div class="text-[11px] text-slate-300">SMA, SMK, MA & Lembaga Bimbel</div>
               </div>
             </div>
-            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
-              <span class="text-lg">🏛️</span>
-              <div>
+            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
+              <span class="text-xl shrink-0">🏛️</span>
+              <div class="min-w-0">
                 <div class="font-bold">Instansi Pemerintah</div>
-                <div class="text-[10px] text-slate-300">Staf Administrasi, Dinas & BUMN</div>
+                <div class="text-[11px] text-slate-300">Staf Administrasi, Dinas & BUMN</div>
               </div>
             </div>
-            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
-              <span class="text-lg">🚀</span>
-              <div>
+            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
+              <span class="text-xl shrink-0">🚀</span>
+              <div class="min-w-0">
                 <div class="font-bold">Kreator & UMKM</div>
-                <div class="text-[10px] text-slate-300">Content Creator, Agensi & Reseller</div>
+                <div class="text-[11px] text-slate-300">Content Creator, Agensi & Reseller</div>
               </div>
             </div>
           </div>
@@ -199,12 +269,12 @@
 
   <!-- ULASAN PELANGGAN -->
   <section id="ulasan" class="max-w-6xl mx-auto px-4 pt-10">
-    <div class="flex items-center justify-between mb-4">
-      <div>
-        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Ulasan Pelanggan</h2>
-        <p class="text-xs text-slate-500">Pengalaman nyata pembeli di POPIFY.ID</p>
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <div class="min-w-0">
+        <h2 class="text-base sm:text-xl font-extrabold text-slate-900">Ulasan Pelanggan</h2>
+        <p class="text-[11px] sm:text-xs text-slate-500">Pengalaman nyata pembeli di POPIFY.ID</p>
       </div>
-      <button onclick="openReviewModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-blue-500 text-xs font-bold text-slate-700 card-shadow transition">
+      <button onclick="openReviewModal()" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-blue-500 text-xs font-bold text-slate-700 card-shadow transition active:scale-95">
         ✍️ Tulis Ulasan
       </button>
     </div>
@@ -215,7 +285,7 @@
   <section id="faq" class="max-w-3xl mx-auto px-4 pt-12">
     <div class="text-center mb-5">
       <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Pusat Informasi</span>
-      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Pertanyaan yang Sering Ditanyakan</h2>
+      <h2 class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">Pertanyaan yang Sering Ditanyakan</h2>
     </div>
     <div class="grid grid-cols-2 bg-slate-200/80 p-1 rounded-2xl mb-4">
       <button onclick="switchFaqTab('UMUM')" id="faq-tab-UMUM" class="py-2.5 rounded-xl text-xs font-extrabold tracking-wide bg-slate-900 text-white shadow transition">UMUM</button>
@@ -243,7 +313,7 @@
   </div>
 
   <!-- FLOATING LAYANAN BANTUAN POPUP -->
-  <div id="help-popup" class="hidden fixed bottom-20 sm:bottom-20 right-4 z-40 w-72 bg-slate-900 text-white rounded-2xl p-4 shadow-2xl border border-slate-700">
+  <div id="help-popup" class="help-box fixed bottom-20 right-4 z-40 w-72 bg-slate-900 text-white rounded-2xl p-4 shadow-2xl border border-slate-700">
     <div class="flex items-center justify-between mb-2">
       <span class="bg-blue-600 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Layanan Bantuan</span>
       <button onclick="toggleHelpPopup()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
@@ -265,12 +335,12 @@
   </div>
 
   <!-- DESKTOP FLOATING HELP BUTTON -->
-  <button onclick="toggleHelpPopup()" class="hidden sm:flex fixed bottom-5 right-5 z-40 items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white pl-3.5 pr-4 py-3 rounded-full shadow-xl font-bold text-xs">
+  <button onclick="toggleHelpPopup()" class="hidden sm:flex fixed bottom-5 right-5 z-40 items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white pl-3.5 pr-4 py-3 rounded-full shadow-xl font-bold text-xs transition active:scale-95">
     <span>🤖</span>
     <span>Bantuan</span>
   </button>
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR (KHUSUS HP) -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
   <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 glass-nav border-t border-slate-200 grid grid-cols-4 py-1.5 text-[10px] font-bold text-slate-600">
     <a href="#katalog" class="flex flex-col items-center justify-center py-1 hover:text-blue-600">
       <span class="text-base leading-none mb-1">🏠</span>
@@ -292,8 +362,8 @@
   </nav>
 
   <!-- MODAL 1: DETAIL PRODUK & PILIH VARIASI -->
-  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+  <div id="product-modal" onclick="closeProductModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div id="modal-app-logo" class="w-11 h-11 rounded-2xl flex items-center justify-center overflow-hidden bg-slate-100 shrink-0"></div>
@@ -302,17 +372,15 @@
             <h3 id="modal-app-name" class="font-extrabold text-base text-slate-900 mt-0.5"></h3>
           </div>
         </div>
-        <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+        <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold transition">✕</button>
       </div>
 
       <div class="p-4 overflow-y-auto space-y-4">
         <p id="modal-app-desc" class="text-xs text-slate-600 leading-relaxed"></p>
-
         <div>
           <label class="block text-xs font-extrabold text-slate-800 mb-2">Pilih Paket / Variasi:</label>
           <div id="modal-variants-list" class="space-y-2"></div>
         </div>
-
         <div id="variant-detail-box" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2 text-xs">
           <div class="flex justify-between">
             <span class="text-slate-500">Durasi & Tipe</span>
@@ -339,7 +407,7 @@
           <div class="text-[10px] font-semibold text-slate-500">Harga Paket</div>
           <div id="modal-selected-price" class="text-lg font-extrabold text-blue-600">Rp0</div>
         </div>
-        <button id="btn-add-cart" onclick="addSelectedToCart()" class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-extrabold text-xs shadow-lg shadow-blue-600/20 transition">
+        <button id="btn-add-cart" onclick="addSelectedToCart()" class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-extrabold text-xs shadow-lg shadow-blue-600/20 transition active:scale-95">
           + Tambah ke Keranjang
         </button>
       </div>
@@ -347,8 +415,8 @@
   </div>
 
   <!-- MODAL 2: KERANJANG & CHECKOUT -->
-  <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+  <div id="cart-modal" onclick="closeCartModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-extrabold text-base text-slate-900">🛒 Keranjang & Pembayaran</h3>
         <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
@@ -360,14 +428,12 @@
           🎉 Diskon Grosir Reseller otomatis aktif untuk pembelian ≥ 5 pcs!
         </div>
 
-        <!-- Voucher -->
         <div class="flex gap-2">
           <input type="text" id="voucher-input" placeholder="Kode promo (cth: POPIFYHEMAT)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs uppercase font-bold" />
           <button onclick="applyVoucher()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Pakai</button>
         </div>
         <div id="voucher-msg" class="text-[11px] font-semibold hidden"></div>
 
-        <!-- Form Pembeli -->
         <div class="space-y-2.5 pt-2 border-t border-slate-100">
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama / Email / No. WhatsApp Tujuan Pengiriman *</label>
@@ -412,16 +478,16 @@
       </div>
 
       <div class="p-4 border-t border-slate-100">
-        <button id="btn-submit-order" onclick="submitOrder()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/20 transition">
+        <button id="btn-submit-order" onclick="submitOrder()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/20 transition active:scale-95">
           ✅ Kirim Pesanan & Bukti Bayar
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL 3: MENU PESANAN SAYA + LACAK KODE ORDER -->
-  <div id="orders-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+  <!-- MODAL 3: MENU PESANAN SAYA -->
+  <div id="orders-modal" onclick="closeOrdersModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="font-extrabold text-base text-slate-900">🧾 Pesanan Saya</h3>
@@ -430,7 +496,6 @@
         <button onclick="closeOrdersModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
 
-      <!-- Lacak via Kode Order -->
       <div class="px-4 pt-3 pb-2 bg-slate-50 border-b border-slate-100 flex gap-2">
         <input type="text" id="track-order-input" placeholder="Lacak kode order (cth: POP-123456)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs uppercase font-bold" />
         <button onclick="trackByCode()" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Lacak</button>
@@ -441,15 +506,15 @@
   </div>
 
   <!-- MODAL 4: MASUK / DAFTAR AKUN -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
+  <div id="auth-modal" onclick="closeAuthModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <h3 id="auth-modal-title" class="font-extrabold text-lg text-slate-900">Masuk ke POPIFY.ID</h3>
         <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
       <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-4 text-xs font-bold">
-        <button onclick="switchAuthTab('login')" id="tab-auth-login" class="py-2 rounded-lg bg-white text-slate-900 shadow-xs">Masuk</button>
-        <button onclick="switchAuthTab('register')" id="tab-auth-register" class="py-2 rounded-lg text-slate-500">Daftar Baru</button>
+        <button onclick="switchAuthTab('login')" id="tab-auth-login" class="py-2 rounded-lg bg-white text-slate-900 shadow-xs transition">Masuk</button>
+        <button onclick="switchAuthTab('register')" id="tab-auth-register" class="py-2 rounded-lg text-slate-500 transition">Daftar Baru</button>
       </div>
       <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
         <div id="auth-name-wrap" class="hidden">
@@ -464,14 +529,14 @@
           <label class="block text-[11px] font-bold text-slate-700 mb-1">Password</label>
           <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
         </div>
-        <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-lg shadow-blue-600/20">Masuk Sekarang</button>
+        <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-lg shadow-blue-600/20 transition active:scale-95">Masuk Sekarang</button>
       </form>
     </div>
   </div>
 
   <!-- MODAL 5: TULIS ULASAN -->
-  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
+  <div id="review-modal" onclick="closeReviewModal()" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="modal-panel bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
         <h3 class="font-extrabold text-base text-slate-900">✍️ Tulis Ulasan</h3>
         <button onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
@@ -481,7 +546,7 @@
         <input type="text" id="rev-role" placeholder="Status / Instansi (cth: Mahasiswa UI / Umum)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
         <input type="text" id="rev-product" placeholder="Produk yang dibeli (cth: Netflix / ChatGPT)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
         <textarea id="rev-comment" required rows="3" placeholder="Tulis pengalaman belanjamu di POPIFY.ID..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"></textarea>
-        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-extrabold">Kirim Ulasan</button>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-extrabold transition active:scale-95">Kirim Ulasan</button>
       </form>
     </div>
   </div>
@@ -553,8 +618,13 @@
     let currentUser = null;
     let authMode = 'login';
     let storeSettings = {};
+    let bannerCount = 0;
+    let currentBannerIdx = 0;
 
     const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+
+    function openModalEl(id) { document.getElementById(id).classList.add('is-open'); }
+    function closeModalEl(id) { document.getElementById(id).classList.remove('is-open'); }
 
     async function initApp() {
       updateCartBadge();
@@ -652,23 +722,60 @@
     }
 
     function renderBanners(banners) {
+      bannerCount = banners.length;
       const colors = [
         'from-blue-600 via-indigo-600 to-violet-600',
         'from-slate-900 via-blue-950 to-indigo-900',
         'from-emerald-600 via-teal-600 to-cyan-700'
       ];
-      document.getElementById('banner-container').innerHTML = banners.map((b, i) => `
-        <div class="min-w-[88%] sm:min-w-[440px] snap-start rounded-2xl bg-gradient-to-r ${colors[i % colors.length]} p-5 text-white shadow-md flex flex-col justify-between">
+      const box = document.getElementById('banner-container');
+      box.innerHTML = banners.map((b, i) => `
+        <div class="min-w-full sm:min-w-[460px] snap-start rounded-2xl bg-gradient-to-r ${colors[i % colors.length]} p-5 text-white shadow-md flex flex-col justify-between">
           <div>
             <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2">${b.badge_text || 'PROMO'}</span>
             <h2 class="text-lg sm:text-xl font-extrabold leading-snug">${b.title}</h2>
             <p class="text-xs text-white/85 mt-1">${b.subtitle || ''}</p>
           </div>
-          <button onclick="setCategory('${b.target_category || 'Semua'}');document.getElementById('katalog').scrollIntoView()" class="self-start mt-4 bg-white text-slate-900 font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs">
+          <button onclick="setCategory('${b.target_category || 'Semua'}');document.getElementById('katalog').scrollIntoView()" class="self-start mt-4 bg-white text-slate-900 font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs transition active:scale-95">
             ${b.cta_text || 'Belanja Sekarang'} →
           </button>
         </div>
       `).join('');
+
+      document.getElementById('banner-dots').innerHTML = banners.map((_, i) => `
+        <button onclick="goToBanner(${i})" class="banner-dot h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-blue-600' : 'w-1.5 bg-slate-300'}"></button>
+      `).join('');
+
+      // Auto-slide banner mulus setiap 4.5 detik
+      if (bannerCount > 1) {
+        setInterval(() => {
+          currentBannerIdx = (currentBannerIdx + 1) % bannerCount;
+          goToBanner(currentBannerIdx);
+        }, 4500);
+      }
+    }
+
+    function goToBanner(idx) {
+      const box = document.getElementById('banner-container');
+      const card = box.children[idx];
+      if (!card) return;
+      currentBannerIdx = idx;
+      box.scrollTo({ left: card.offsetLeft - box.offsetLeft, behavior: 'smooth' });
+      syncBannerDots(idx);
+    }
+
+    function updateBannerDots() {
+      const box = document.getElementById('banner-container');
+      if (!box.children.length) return;
+      const idx = Math.round(box.scrollLeft / box.children[0].offsetWidth);
+      currentBannerIdx = idx;
+      syncBannerDots(idx);
+    }
+
+    function syncBannerDots(activeIdx) {
+      document.querySelectorAll('.banner-dot').forEach((d, i) => {
+        d.className = `banner-dot h-1.5 rounded-full transition-all duration-300 ${i === activeIdx ? 'w-5 bg-blue-600' : 'w-1.5 bg-slate-300'}`;
+      });
     }
 
     function renderBestSellers() {
@@ -677,7 +784,7 @@
         const variants = p.product_variants || [];
         const minPrice = variants.length ? Math.min(...variants.map(v => v.sell_price)) : 0;
         return `
-          <div onclick="openProductModal('${p.id}')" class="min-w-[145px] bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-2.5 cursor-pointer shrink-0 transition">
+          <div onclick="openProductModal('${p.id}')" class="min-w-[145px] bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-2.5 cursor-pointer shrink-0 transition active:scale-95">
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center overflow-hidden shrink-0">
                 ${getAppLogoHtml(p, 'w-8 h-8')}
@@ -705,11 +812,26 @@
 
     function renderProducts() {
       const q = document.getElementById('search-input').value.toLowerCase().trim();
-      const filtered = allProducts.filter(p => {
+      const sortMode = document.getElementById('sort-select').value;
+      let filtered = allProducts.filter(p => {
         const matchCat = currentCategory === 'Semua' || p.category === currentCategory;
         const matchQ = !q || p.name.toLowerCase().includes(q) || (p.short_desc || '').toLowerCase().includes(q);
         return matchCat && matchQ;
       });
+
+      if (sortMode === 'cheapest') {
+        filtered = [...filtered].sort((a, b) => {
+          const minA = (a.product_variants || []).length ? Math.min(...a.product_variants.map(v => v.sell_price)) : 999999;
+          const minB = (b.product_variants || []).length ? Math.min(...b.product_variants.map(v => v.sell_price)) : 999999;
+          return minA - minB;
+        });
+      } else if (sortMode === 'bestseller') {
+        filtered = [...filtered].sort((a, b) => {
+          const soldA = (a.product_variants || []).reduce((s, v) => s + (v.sold_count || 0), 0);
+          const soldB = (b.product_variants || []).reduce((s, v) => s + (v.sold_count || 0), 0);
+          return soldB - soldA;
+        });
+      }
 
       const grid = document.getElementById('product-grid');
       if (!filtered.length) {
@@ -717,17 +839,17 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(p => {
+      grid.innerHTML = filtered.map((p, idx) => {
         const variants = p.product_variants || [];
         const minPrice = variants.length ? Math.min(...variants.map(v => v.sell_price)) : 0;
         const totalStock = variants.reduce((s, v) => s + (v.stock || 0), 0);
         const totalSold = variants.reduce((s, v) => s + (v.sold_count || 0), 0);
 
         return `
-          <div onclick="openProductModal('${p.id}')" class="group bg-white rounded-2xl p-3.5 border border-slate-200/80 hover:border-blue-400 card-shadow cursor-pointer transition flex flex-col justify-between">
+          <div onclick="openProductModal('${p.id}')" style="animation-delay:${Math.min(idx * 25, 250)}ms" class="product-card fade-up group bg-white rounded-2xl p-3.5 border border-slate-200/80 hover:border-blue-400 card-shadow cursor-pointer flex flex-col justify-between">
             <div>
               <div class="flex items-start justify-between gap-2">
-                <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition">
+                <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
                   ${getAppLogoHtml(p)}
                 </div>
                 ${p.badge ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 tracking-wide">${p.badge}</span>` : ''}
@@ -768,17 +890,17 @@
       document.getElementById('modal-app-desc').textContent = selectedProduct.short_desc || '';
 
       renderVariantOptions();
-      document.getElementById('product-modal').classList.remove('hidden');
+      openModalEl('product-modal');
     }
 
-    function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
+    function closeProductModal() { closeModalEl('product-modal'); }
 
     function renderVariantOptions() {
       const variants = selectedProduct.product_variants || [];
       document.getElementById('modal-variants-list').innerHTML = variants.map(v => {
         const isSel = selectedVariant && selectedVariant.id === v.id;
         return `
-          <button onclick="selectVariant('${v.id}')" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 ${isSel ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
+          <button onclick="selectVariant('${v.id}')" class="w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between gap-2 ${isSel ? 'border-blue-600 bg-blue-50/70 shadow-xs' : 'border-slate-200 bg-white hover:border-slate-300'}">
             <div>
               <div class="font-bold text-xs text-slate-900">${v.name}</div>
               <div class="text-[10px] text-slate-500 mt-0.5">${v.duration || ''} • Stok: <strong class="${v.stock > 0 ? 'text-emerald-600' : 'text-rose-500'}">${v.stock > 0 ? v.stock : 'Habis'}</strong></div>
@@ -844,7 +966,7 @@
       document.getElementById('payment-methods-list').innerHTML = paymentMethods.map(pm => {
         const active = selectedPayment && selectedPayment.id === pm.id;
         return `
-          <button type="button" onclick="selectPaymentMethod('${pm.id}')" class="p-2.5 rounded-xl border text-left transition ${active ? 'border-blue-600 bg-blue-50 font-extrabold text-blue-900' : 'border-slate-200 bg-white text-slate-700 font-semibold'}">
+          <button type="button" onclick="selectPaymentMethod('${pm.id}')" class="p-2.5 rounded-xl border text-left transition-all ${active ? 'border-blue-600 bg-blue-50 font-extrabold text-blue-900' : 'border-slate-200 bg-white text-slate-700 font-semibold'}">
             <div class="text-xs">${pm.name}</div>
             <div class="text-[10px] text-slate-400">${pm.type}</div>
           </button>
@@ -885,12 +1007,11 @@
       alert('Nomor berhasil disalin: ' + selectedPayment.account_number);
     }
 
-    function openCartModal() { renderCartItems(); document.getElementById('cart-modal').classList.remove('hidden'); }
-    function closeCartModal() { document.getElementById('cart-modal').classList.add('hidden'); }
+    function openCartModal() { renderCartItems(); openModalEl('cart-modal'); }
+    function closeCartModal() { closeModalEl('cart-modal'); }
 
     function calculateTotals() {
       const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
-      // Diskon otomatis reseller grosir 10% jika item tunggal >= 5 pcs
       let wholesaleDisc = 0;
       cart.forEach(c => {
         if (c.qty >= 10) wholesaleDisc += Math.round(c.price * c.qty * 0.15);
@@ -1048,10 +1169,10 @@
     }
 
     async function openOrdersModal() {
-      document.getElementById('orders-modal').classList.remove('hidden');
+      openModalEl('orders-modal');
       await loadMyOrders();
     }
-    function closeOrdersModal() { document.getElementById('orders-modal').classList.add('hidden'); }
+    function closeOrdersModal() { closeModalEl('orders-modal'); }
 
     async function trackByCode() {
       const code = document.getElementById('track-order-input').value.trim().toUpperCase();
@@ -1079,8 +1200,14 @@
       renderOrderCards(data || []);
     }
 
+    function copyOrderCode(code) {
+      navigator.clipboard.writeText(code);
+      alert('Kode order disalin: ' + code);
+    }
+
     function renderOrderCards(orders) {
       const box = document.getElementById('my-orders-list');
+      const wa = storeSettings.whatsapp_number || '6283185599953';
       if (!orders.length) {
         box.innerHTML = `<div class="text-center py-8 text-slate-400">Pesanan tidak ditemukan. Pastikan kode order benar.</div>`;
         return;
@@ -1091,10 +1218,14 @@
           : o.status === 'Ditolak' ? 'bg-rose-100 text-rose-700'
           : 'bg-amber-100 text-amber-700';
         const itemsText = (o.items || []).map(i => `${i.product_name} (${i.variant_name}) x${i.qty}`).join(', ');
+        const waMsg = encodeURIComponent(`Halo Admin POPIFY.ID, mohon konfirmasi pesanan saya dengan Kode: ${o.order_code}`);
         return `
-          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-slate-900">${o.order_code}</span>
+          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-slate-900">${o.order_code}</span>
+                <button onclick="copyOrderCode('${o.order_code}')" class="px-1.5 py-0.5 rounded bg-slate-200 text-[10px] font-bold text-slate-700">Salin</button>
+              </div>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeColor}">${o.status}</span>
             </div>
             <div class="text-slate-700 font-semibold">${itemsText}</div>
@@ -1103,6 +1234,7 @@
               <span class="font-extrabold text-blue-600">${rp(o.total)}</span>
             </div>
             ${o.admin_note ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px]"><strong>Catatan / Akses Akun dari Admin:</strong><br/>${o.admin_note}</div>` : ''}
+            <a href="https://wa.me/${wa}?text=${waMsg}" target="_blank" class="block text-center py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-bold text-slate-700">💬 Konfirmasi ke WhatsApp Admin</a>
           </div>
         `;
       }).join('');
@@ -1112,9 +1244,9 @@
       document.getElementById('reviews-grid').innerHTML = reviews.map(r => `
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-amber-400 text-xs">★★★★★</span>
-              <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">${r.product_name || 'Member'}</span>
+              <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md truncate max-w-[140px]">${r.product_name || 'Member'}</span>
             </div>
             <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">"${r.comment}"</p>
           </div>
@@ -1140,10 +1272,10 @@
     function renderFaqs() {
       const list = allFaqs.filter(f => f.category === currentFaqTab);
       document.getElementById('faq-list').innerHTML = list.map((f, idx) => `
-        <div class="bg-slate-900 text-white rounded-2xl overflow-hidden border border-slate-800">
+        <div class="bg-slate-900 text-white rounded-2xl overflow-hidden border border-slate-800 transition">
           <button onclick="toggleFaqItem(${idx})" class="w-full p-4 text-left flex items-center justify-between gap-3 font-bold text-xs sm:text-sm">
             <span>${f.question}</span>
-            <span id="faq-icon-${idx}" class="text-slate-400 transition-transform">⌄</span>
+            <span id="faq-icon-${idx}" class="text-slate-400 transition-transform duration-200">⌄</span>
           </button>
           <div id="faq-ans-${idx}" class="hidden px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-slate-800 pt-3">
             ${f.answer}
@@ -1159,18 +1291,18 @@
       icon.style.transform = ans.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
     }
 
-    function toggleHelpPopup() { document.getElementById('help-popup').classList.toggle('hidden'); }
+    function toggleHelpPopup() { document.getElementById('help-popup').classList.toggle('is-open'); }
 
-    function openAuthModal(mode) { switchAuthTab(mode); document.getElementById('auth-modal').classList.remove('hidden'); }
-    function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+    function openAuthModal(mode) { switchAuthTab(mode); openModalEl('auth-modal'); }
+    function closeAuthModal() { closeModalEl('auth-modal'); }
 
     function switchAuthTab(mode) {
       authMode = mode;
       document.getElementById('auth-modal-title').textContent = mode === 'login' ? 'Masuk ke POPIFY.ID' : 'Daftar Akun POPIFY.ID';
       document.getElementById('auth-name-wrap').classList.toggle('hidden', mode === 'login');
       document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Masuk Sekarang' : 'Daftar & Masuk';
-      document.getElementById('tab-auth-login').className = mode === 'login' ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs' : 'py-2 rounded-lg text-slate-500';
-      document.getElementById('tab-auth-register').className = mode === 'register' ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs' : 'py-2 rounded-lg text-slate-500';
+      document.getElementById('tab-auth-login').className = mode === 'login' ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition' : 'py-2 rounded-lg text-slate-500 transition';
+      document.getElementById('tab-auth-register').className = mode === 'register' ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition' : 'py-2 rounded-lg text-slate-500 transition';
     }
 
     async function handleAuthSubmit(e) {
@@ -1199,8 +1331,8 @@
     }
 
     async function logoutUser() { await db.auth.signOut(); alert('Berhasil keluar dari akun.'); }
-    function openReviewModal() { document.getElementById('review-modal').classList.remove('hidden'); }
-    function closeReviewModal() { document.getElementById('review-modal').classList.add('hidden'); }
+    function openReviewModal() { openModalEl('review-modal'); }
+    function closeReviewModal() { closeModalEl('review-modal'); }
 
     async function submitReview(e) {
       e.preventDefault();
