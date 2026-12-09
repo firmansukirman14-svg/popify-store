@@ -236,10 +236,20 @@
           </div>
           <div class="flex gap-2">
             <input type="text" id="note-${o.id}" value="${(o.admin_note || '').replace(/"/g, '&quot;')}" placeholder="Kirim data akun / catatan ke pembeli..." class="flex-1 px-3 py-2 rounded-xl border" />
+            <button type="button" onclick="copyAccountTemplate('${o.id}')" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 font-extrabold shrink-0">📋 Salin</button>
             <button onclick="updateOrderStatus('${o.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">Simpan</button>
           </div>
         </div>
       `).join('');
+    }
+    function copyAccountTemplate(orderId) {
+      const o = cachedOrders.find(x => x.id === orderId);
+      if (!o) return;
+      const noteVal = document.getElementById("note-" + orderId)?.value.trim() || o.admin_note || "[Isi detail akun]";
+      const itemsStr = (o.items || []).map(i => `${i.product_name} (${i.variant_name}) x${i.qty || 1}`).join(", ");
+      const txt = `Halo kak, pesanan POPIFY.ID *${o.order_code}* sudah terverifikasi ya!\n\n• Item: ${itemsStr || "-"}\n• Detail Akun: ${noteVal}\n\nSimpan kode *${o.order_code}* untuk klaim garansi. Terima kasih sudah belanja di POPIFY.ID!`;
+      navigator.clipboard.writeText(txt);
+      alert("Teks detail akun " + o.order_code + " berhasil disalin!");
     }
     function exportOrdersCsv() {
       const rows = [['Kode', 'Pembeli', 'Metode', 'Total', 'Status'], ...cachedOrders.map(o => [o.order_code, `"${o.customer_name || ''}"`, o.payment_method, o.total, o.status])];
