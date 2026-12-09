@@ -1,672 +1,1094 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>POPFIY.ID — Premium Digital Store</title>
+  <title>POPIFY.ID — Layanan Digital & Aplikasi Premium Terpercaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
   <style>
-    :root {
-      --navy: #0B192C;
-      --navy-light: #132744;
-      --blue: #2563EB;
-      --blue-hover: #1D4ED8;
-      --blue-soft: #EFF6FF;
-      --bg: #F8FAFC;
-      --card: #FFFFFF;
-      --text: #0F172A;
-      --muted: #64748B;
-      --border: #E2E8F0;
-      --success: #10B981;
-      --danger: #EF4444;
-      --warning: #F59E0B;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
-    
-    /* Announcement Bar */
-    .topbar { background: var(--navy); color: #E2E8F0; font-size: 11px; font-weight: 600; text-align: center; padding: 7px 12px; letter-spacing: 0.2px; }
-    
-    /* Header */
-    header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; }
-    .header-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--navy); }
-    .brand-logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff; font-weight: 800; font-size: 16px; display: grid; place-items: center; }
-    .brand-text { font-weight: 800; font-size: 18px; letter-spacing: -0.5px; }
-    .brand-text span { color: var(--blue); }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .icon-btn { position: relative; background: var(--bg); border: 1px solid var(--border); width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; cursor: pointer; color: var(--navy); font-size: 16px; }
-    .badge-count { position: absolute; top: -5px; right: -5px; background: var(--blue); color: #fff; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 99px; display: grid; place-items: center; padding: 0 4px; }
-
-    /* Container */
-    .container { max-width: 1100px; margin: 0 auto; padding: 14px 16px; }
-
-    /* Search */
-    .search-box { position: relative; margin-bottom: 14px; }
-    .search-box input { width: 100%; padding: 12px 14px 12px 38px; border-radius: 12px; border: 1px solid var(--border); background: #fff; font-size: 13.5px; outline: none; transition: 0.2s; }
-    .search-box input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
-    .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
-
-    /* Hero Banner */
-    .hero { background: linear-gradient(135deg, var(--navy) 0%, #1E3A8A 65%, var(--blue) 100%); border-radius: 18px; padding: 20px; color: #fff; margin-bottom: 16px; position: relative; overflow: hidden; }
-    .hero-badge { display: inline-block; background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.4px; }
-    .hero h1 { font-size: 19px; font-weight: 800; line-height: 1.3; margin-bottom: 6px; }
-    .hero p { font-size: 12.5px; color: #DBEAFE; line-height: 1.5; margin-bottom: 14px; }
-    .hero-cta { background: #fff; color: var(--navy); border: none; padding: 9px 16px; border-radius: 10px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
-    .hero-dots { display: flex; gap: 6px; margin-top: 12px; }
-    .hero-dot { width: 7px; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.35); cursor: pointer; transition: 0.2s; }
-    .hero-dot.active { width: 20px; background: #fff; }
-
-    /* Categories */
-    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: none; }
-    .cats::-webkit-scrollbar { display: none; }
-    .cat-chip { white-space: nowrap; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s; }
-    .cat-chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-
-    /* Toolbar */
-    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
-    .result-count { font-size: 12.5px; font-weight: 700; color: var(--navy); }
-    .sort-select { padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border); background: #fff; font-size: 12px; color: var(--text); outline: none; }
-
-    /* Grid Produk */
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    @media (min-width: 768px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
-    
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; position: relative; }
-    .card:active { transform: scale(0.98); }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
-    .app-icon { width: 42px; height: 42px; border-radius: 12px; color: #fff; font-weight: 800; font-size: 17px; display: grid; place-items: center; flex-shrink: 0; }
-    .wish-btn { background: var(--bg); border: none; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 14px; display: grid; place-items: center; }
-    .card-badge { display: inline-block; font-size: 9.5px; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: var(--blue-soft); color: var(--blue); margin-bottom: 6px; text-transform: uppercase; }
-    .card-title { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 4px; line-height: 1.3; }
-    .card-desc { font-size: 11.5px; color: var(--muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 10px; }
-    .card-footer { border-top: 1px dashed var(--border); padding-top: 9px; display: flex; justify-content: space-between; align-items: flex-end; }
-    .price-label { font-size: 10px; color: var(--muted); }
-    .price-val { font-size: 14.5px; font-weight: 800; color: var(--blue); }
-    .stock-pill { font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
-    .stock-ok { background: #ECFDF5; color: #059669; }
-    .stock-empty { background: #FEF2F2; color: #DC2626; }
-
-    /* Modal / Bottom Sheet */
-    .overlay { position: fixed; inset: 0; background: rgba(11,25,44,0.6); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
-    .overlay.open { display: flex; }
-    @media (min-width: 640px) { .overlay { align-items: center; padding: 16px; } }
-    .sheet { background: #fff; width: 100%; max-width: 520px; max-height: 90vh; border-radius: 22px 22px 0 0; overflow-y: auto; padding: 18px; position: relative; animation: slideUp 0.2s ease; }
-    @media (min-width: 640px) { .sheet { border-radius: 20px; } }
-    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .close-btn { background: var(--bg); border: 1px solid var(--border); width: 32px; height: 32px; border-radius: 99px; cursor: pointer; font-weight: 700; }
-
-    /* Variant Cards */
-    .var-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
-    .var-item { border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 12px; cursor: pointer; transition: 0.15s; }
-    .var-item.selected { border-color: var(--blue); background: var(--blue-soft); }
-    .var-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .var-name { font-size: 13px; font-weight: 700; color: var(--navy); }
-    .var-price { font-size: 13.5px; font-weight: 800; color: var(--blue); white-space: nowrap; }
-    .var-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .detail-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; line-height: 1.55; margin-bottom: 14px; }
-    .detail-box p { margin-bottom: 6px; }
-    .btn-primary { width: 100%; background: var(--blue); color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .btn-primary:disabled { background: #94A3B8; cursor: not-allowed; }
-    .btn-navy { width: 100%; background: var(--navy); color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
-
-    /* Cart & Checkout */
-    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
-    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
-    .qty-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); font-weight: 700; cursor: pointer; }
-    .voucher-row { display: flex; gap: 8px; margin: 12px 0; }
-    .voucher-row input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; text-transform: uppercase; }
-    .voucher-row button { padding: 0 14px; border-radius: 10px; border: none; background: var(--navy); color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
-    .summary-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
-
-    /* Bottom Nav */
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; z-index: 45; }
-    .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; }
-    .nav-item.active { color: var(--blue); }
-
-    /* Toast */
-    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 600; z-index: 90; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; color: #0F172A; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass-nav { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05); }
+    @keyframes floatPulse { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .float-help { animation: floatPulse 3s ease-in-out infinite; }
   </style>
 </head>
-<body>
+<body class="pb-24">
 
-  <div class="topbar" id="topbarText">Garansi Resmi • Proses Cepat • Harga Terjangkau</div>
+  <!-- TOP ANNOUNCEMENT BAR -->
+  <div class="bg-slate-900 text-white text-[11px] font-medium py-1.5 px-3 text-center tracking-wide">
+    <span id="top-announcement">⚡ Garansi Jelas • Proses Kilat 1–15 Menit • Harga Terjangkau</span>
+  </div>
 
-  <header>
-    <div class="header-inner">
-      <a href="#" class="brand" onclick="resetHome()">
-        <div class="brand-logo">P</div>
-        <div class="brand-text" id="storeNameHeader">POPFIY<span>.ID</span></div>
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <a href="#beranda" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-extrabold text-lg flex items-center justify-center shadow-md shadow-blue-600/25">
+          P
+        </div>
+        <div>
+          <div class="font-extrabold text-base tracking-tight text-slate-900 leading-none" id="brand-name">POPIFY<span class="text-blue-600">.ID</span></div>
+          <div class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase mt-0.5">Premium Digital Store</div>
+        </div>
       </a>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="openModal('wishlistModal')" title="Wishlist">
-          ♥ <span class="badge-count" id="wishBadge">0</span>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+        <a href="#katalog" class="hover:text-blue-600 transition">Katalog</a>
+        <a href="#tentang" class="hover:text-blue-600 transition">Tentang</a>
+        <a href="#ulasan" class="hover:text-blue-600 transition">Ulasan</a>
+        <a href="#faq" class="hover:text-blue-600 transition">FAQ</a>
+      </nav>
+
+      <!-- Actions: Pesanan + Keranjang + Masuk/Daftar -->
+      <div class="flex items-center gap-2">
+        <button onclick="openOrdersModal()" class="relative px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>🧾</span>
+          <span class="hidden sm:inline">Pesanan</span>
+          <span id="order-badge" class="hidden w-2 h-2 rounded-full bg-emerald-500"></span>
         </button>
-        <button class="icon-btn" onclick="openModal('cartModal')" title="Keranjang">
-          🛒 <span class="badge-count" id="cartBadge">0</span>
+
+        <button onclick="openCartModal()" class="relative p-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span id="cart-count" class="hidden absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
         </button>
+
+        <!-- Auth Buttons -->
+        <div id="auth-guest-btns" class="flex items-center gap-1.5">
+          <button onclick="openAuthModal('login')" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 transition">MASUK</button>
+          <button onclick="openAuthModal('register')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">DAFTAR</button>
+        </div>
+
+        <div id="auth-user-pill" class="hidden items-center gap-1.5">
+          <button onclick="openOrdersModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]" id="user-avatar-char">U</span>
+            <span class="max-w-[72px] truncate" id="user-display-name">Akun</span>
+          </button>
+          <button onclick="logoutUser()" title="Keluar" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="container" id="mainView">
-    <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="searchInput" placeholder="Cari Netflix, ChatGPT, CapCut, Canva, Spotify..." oninput="renderCatalog()" />
+  <!-- HERO BANNER CAROUSEL -->
+  <section id="beranda" class="max-w-6xl mx-auto px-4 pt-4">
+    <div id="banner-container" class="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory">
+      <!-- Loaded dynamically -->
+      <div class="min-w-full md:min-w-[480px] snap-start rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 p-5 text-white shadow-lg">
+        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full mb-2">PROMO POPIFY.ID</span>
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug">Upgrade Digital Lifestyle Kamu Sekarang</h1>
+        <p class="text-xs sm:text-sm text-blue-100 mt-1.5">Streaming 4K, AI Pro, Editing & Musik premium dengan harga pelajar dan garansi jelas.</p>
+        <a href="#katalog" class="inline-block mt-4 bg-white text-blue-700 font-bold text-xs px-4 py-2 rounded-xl shadow">Belanja Sekarang →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCH & CATEGORY FILTER -->
+  <section id="katalog" class="max-w-6xl mx-auto px-4 pt-6">
+    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div class="relative flex-1">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/></svg>
+        <input type="text" id="search-input" oninput="renderProducts()" placeholder="Cari Netflix, ChatGPT, Canva, CapCut, Gemini..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-blue-500 card-shadow" />
+      </div>
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-pills">
+        <button onclick="setCategory('Semua')" data-cat="Semua" class="cat-pill active px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shrink-0 transition">Semua (35)</button>
+        <button onclick="setCategory('AI')" data-cat="AI" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">🤖 AI</button>
+        <button onclick="setCategory('Streaming')" data-cat="Streaming" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">🎬 Streaming</button>
+        <button onclick="setCategory('Editing')" data-cat="Editing" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">🎨 Editing</button>
+        <button onclick="setCategory('Musik')" data-cat="Musik" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">🎧 Musik</button>
+        <button onclick="setCategory('Produktivitas')" data-cat="Produktivitas" class="cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition">💼 Produktivitas</button>
+      </div>
     </div>
 
-    <div class="hero" id="heroBanner">
-      <span class="hero-badge" id="bannerBadge">PROMO POPFIY.ID</span>
-      <h1 id="bannerTitle">Upgrade Digital Lifestyle Kamu Sekarang</h1>
-      <p id="bannerSub">Akses aplikasi Streaming, AI, Editing & Musik premium dengan harga pelajar & garansi jelas.</p>
-      <button class="hero-cta" id="bannerCta" onclick="selectCategory('Semua')">Belanja Sekarang</button>
-      <div class="hero-dots" id="bannerDots"></div>
+    <!-- PRODUCT GRID -->
+    <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 mt-5">
+      <!-- Skeleton Loading -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 animate-pulse h-48"></div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 animate-pulse h-48"></div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 animate-pulse h-48"></div>
+      <div class="bg-white rounded-2xl p-4 border border-slate-100 animate-pulse h-48"></div>
     </div>
+  </section>
 
-    <div class="cats" id="categoryBar"></div>
-
-    <div class="toolbar">
-      <div class="result-count" id="resultCount">Memuat katalog...</div>
-      <select class="sort-select" id="sortSelect" onchange="renderCatalog()">
-        <option value="default">Urutkan: Rekomendasi</option>
-        <option value="bestseller">Terlaris</option>
-        <option value="cheapest">Harga Termurah</option>
-        <option value="stock">Stok Tersedia</option>
-      </select>
-    </div>
-
-    <div class="grid" id="productGrid"></div>
-  </main>
-
-  <!-- Modal Detail Produk -->
-  <div class="overlay" id="productModal" onclick="closeOnBackdrop(event, 'productModal')">
-    <div class="sheet">
-      <div class="sheet-header">
+  <!-- TENTANG POPIFY.ID & KEPERCAYAAN INSTANSI -->
+  <section id="tentang" class="max-w-6xl mx-auto px-4 pt-12">
+    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 card-shadow">
+      <div class="grid md:grid-cols-2 gap-6 items-center">
         <div>
-          <span class="card-badge" id="mCat">KATEGORI</span>
-          <h2 id="mTitle" style="font-size:18px;font-weight:800;color:var(--navy);">Nama Produk</h2>
-        </div>
-        <button class="close-btn" onclick="closeModal('productModal')">✕</button>
-      </div>
-      <p id="mShortDesc" style="font-size:12.5px;color:var(--muted);margin-bottom:10px;"></p>
-      <div style="font-size:12px;font-weight:700;color:var(--navy);">Pilih Paket / Variasi:</div>
-      <div class="var-list" id="mVariants"></div>
-      <div class="detail-box" id="mVariantDetail"></div>
-      <button class="btn-primary" id="mAddBtn" onclick="addSelectedToCart()">+ Tambah ke Keranjang</button>
-    </div>
-  </div>
-
-  <!-- Modal Keranjang & Checkout -->
-  <div class="overlay" id="cartModal" onclick="closeOnBackdrop(event, 'cartModal')">
-    <div class="sheet">
-      <div class="sheet-header">
-        <h2 style="font-size:17px;font-weight:800;color:var(--navy);">Keranjang Belanja</h2>
-        <button class="close-btn" onclick="closeModal('cartModal')">✕</button>
-      </div>
-      <div id="cartItems"></div>
-      <div id="cartCheckoutSection" style="display:none;">
-        <div style="margin-top:12px;">
-          <label style="font-size:12px;font-weight:700;color:var(--navy);">Nama / Catatan Pembeli (Opsional)</label>
-          <input type="text" id="buyerName" placeholder="Contoh: Budi / email akun untuk invite" style="width:100%;margin-top:5px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);font-size:13px;" />
-        </div>
-        <div class="voucher-row">
-          <input type="text" id="voucherInput" placeholder="Kode Voucher (cth: POPIFYHEMAT)" />
-          <button onclick="applyVoucher()">Pakai</button>
-        </div>
-        <div id="voucherMsg" style="font-size:11.5px;margin-bottom:10px;"></div>
-        <div style="background:var(--bg);padding:12px;border-radius:12px;margin-bottom:14px;">
-          <div class="summary-row"><span>Subtotal</span><strong id="subTotalText">Rp0</strong></div>
-          <div class="summary-row" style="color:var(--success);"><span>Diskon Voucher</span><strong id="discText">-Rp0</strong></div>
-          <div class="summary-row" style="font-size:15px;border-top:1px solid var(--border);padding-top:8px;margin-top:6px;">
-            <strong>Total Bayar</strong><strong style="color:var(--blue);" id="grandTotalText">Rp0</strong>
+          <span class="inline-block text-[11px] font-extrabold text-blue-600 bg-blue-50 px-3 py-1 rounded-full uppercase tracking-wider">Tentang POPIFY.ID</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">Platform Layanan Digital & Aplikasi Premium Terpercaya</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
+            <strong>POPIFY.ID</strong> hadir menyediakan akses aplikasi produktivitas, AI, editing, hingga hiburan digital dengan harga terjangkau, proses aktivasi cepat, serta dukungan garansi yang transparan untuk pelajar, kreator, hingga profesional.
+          </p>
+          <div class="grid grid-cols-3 gap-3 mt-5">
+            <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
+              <div class="text-lg sm:text-xl font-extrabold text-blue-600">35+</div>
+              <div class="text-[11px] font-semibold text-slate-500">Aplikasi Resmi</div>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
+              <div class="text-lg sm:text-xl font-extrabold text-emerald-600">8.500+</div>
+              <div class="text-[11px] font-semibold text-slate-500">Order Terjual</div>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3 text-center border border-slate-100">
+              <div class="text-lg sm:text-xl font-extrabold text-amber-500">4.9★</div>
+              <div class="text-[11px] font-semibold text-slate-500">Kepuasan User</div>
+            </div>
           </div>
         </div>
-        <button class="btn-navy" onclick="checkoutWhatsApp()">Checkout via WhatsApp</button>
+
+        <!-- Dipercaya Pelanggan dari Berbagai Instansi -->
+        <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-blue-400">Dipercaya Pengguna Dari Berbagai Kalangan</div>
+          <h3 class="text-base sm:text-lg font-bold mt-1">Digunakan oleh Pelajar, Kampus & Instansi</h3>
+          <p class="text-xs text-slate-300 mt-1">Banyak pelanggan kami berasal dari lingkungan pendidikan, perkantoran, dan lembaga berikut untuk mendukung riset, desain, dan rapat online:</p>
+          <div class="grid grid-cols-2 gap-2.5 mt-4 text-xs">
+            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-lg">🎓</span>
+              <div>
+                <div class="font-bold">Universitas & Kampus</div>
+                <div class="text-[10px] text-slate-300">UI, ITB, UGM, Unpad, Unsil & PTN/PTS</div>
+              </div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-lg">🏫</span>
+              <div>
+                <div class="font-bold">Sekolah & Guru</div>
+                <div class="text-[10px] text-slate-300">SMA, SMK, MA & Lembaga Bimbel</div>
+              </div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-lg">🏛️</span>
+              <div>
+                <div class="font-bold">Instansi Pemerintah</div>
+                <div class="text-[10px] text-slate-300">Staf Administrasi, Dinas & BUMN</div>
+              </div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 flex items-center gap-2.5">
+              <span class="text-lg">🚀</span>
+              <div>
+                <div class="font-bold">Kreator & UMKM</div>
+                <div class="text-[10px] text-slate-300">Content Creator, Agensi & Reseller</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ULASAN PELANGGAN -->
+  <section id="ulasan" class="max-w-6xl mx-auto px-4 pt-10">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Ulasan Pelanggan</h2>
+        <p class="text-xs text-slate-500">Pengalaman nyata pembeli di POPIFY.ID</p>
+      </div>
+      <button onclick="openReviewModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-blue-500 text-xs font-bold text-slate-700 card-shadow transition">
+        ✍️ Tulis Ulasan
+      </button>
+    </div>
+    <div id="reviews-grid" class="grid sm:grid-cols-3 gap-3.5">
+      <!-- Loaded dynamically -->
+    </div>
+  </section>
+
+  <!-- FAQ SECTION (GAYA MODERN DARK-CARD SEPERTI REFERENSI) -->
+  <section id="faq" class="max-w-3xl mx-auto px-4 pt-12">
+    <div class="text-center mb-5">
+      <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">Pusat Informasi</span>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Pertanyaan yang Sering Ditanyakan</h2>
+    </div>
+
+    <!-- Tab UMUM & LANGGANAN -->
+    <div class="grid grid-cols-2 bg-slate-200/80 p-1 rounded-2xl mb-4">
+      <button onclick="switchFaqTab('UMUM')" id="faq-tab-UMUM" class="py-2.5 rounded-xl text-xs font-extrabold tracking-wide bg-slate-900 text-white shadow transition">UMUM</button>
+      <button onclick="switchFaqTab('LANGGANAN')" id="faq-tab-LANGGANAN" class="py-2.5 rounded-xl text-xs font-extrabold tracking-wide text-slate-600 transition">LANGGANAN</button>
+    </div>
+
+    <div id="faq-list" class="space-y-3">
+      <!-- Loaded dynamically -->
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="max-w-6xl mx-auto px-4 pt-12 pb-6 text-center text-xs text-slate-500">
+    <div class="border-t border-slate-200 pt-6">
+      <div class="font-extrabold text-slate-800 text-sm">POPIFY<span class="text-blue-600">.ID</span></div>
+      <p class="mt-1">Layanan Digital & Aplikasi Premium Terpercaya • Jam Layanan 08.00 – 23.00 WIB</p>
+      <p class="mt-2 text-[11px] text-slate-400">© 2026 POPIFY.ID. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- FLOATING LAYANAN BANTUAN WIDGET (SEPERTI REFERENSI) -->
+  <div class="fixed bottom-4 right-4 z-40 flex flex-col items-end">
+    <div id="help-popup" class="hidden mb-2.5 w-72 bg-slate-900 text-white rounded-2xl p-4 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between mb-2">
+        <span class="bg-blue-600 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">Layanan Bantuan</span>
+        <button onclick="toggleHelpPopup()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <div class="bg-slate-800/90 rounded-xl p-3 text-[11px] space-y-1.5 border border-slate-700">
+        <div class="flex justify-between">
+          <span class="text-slate-400">Senin – Sabtu</span>
+          <span class="font-bold text-emerald-400">08.00 – 23.00 WIB</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Minggu</span>
+          <span class="font-bold text-amber-400">09.00 – 22.00 WIB</span>
+        </div>
+        <div class="text-[10px] text-slate-400 pt-1 border-t border-slate-700">*Jika slow respon sedang jam istirahat/sholat, chat pasti dibalas berurutan.</div>
+      </div>
+      <a id="help-wa-link" href="https://wa.me/6283185599953?text=Halo%20Admin%20POPIFY.ID,%20saya%20butuh%20bantuan." target="_blank" class="mt-3 w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 transition">
+        💬 Chat Admin WhatsApp
+      </a>
+    </div>
+
+    <button onclick="toggleHelpPopup()" class="float-help flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white pl-3.5 pr-4 py-3 rounded-full shadow-xl shadow-indigo-600/30 font-bold text-xs">
+      <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-sm">🤖</span>
+      <span>Bantuan</span>
+    </button>
+  </div>
+
+  <!-- MODAL 1: DETAIL PRODUK & PILIH VARIASI -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="modal-app-logo" class="w-11 h-11 rounded-2xl flex items-center justify-center overflow-hidden bg-slate-100 shrink-0"></div>
+          <div>
+            <span id="modal-app-cat" class="text-[10px] font-extrabold uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md"></span>
+            <h3 id="modal-app-name" class="font-extrabold text-base text-slate-900 mt-0.5"></h3>
+          </div>
+        </div>
+        <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <p id="modal-app-desc" class="text-xs text-slate-600 leading-relaxed"></p>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-800 mb-2">Pilih Paket / Variasi:</label>
+          <div id="modal-variants-list" class="space-y-2"></div>
+        </div>
+
+        <div id="variant-detail-box" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Durasi & Tipe</span>
+            <span id="vd-meta" class="font-bold text-slate-800 text-right"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Garansi</span>
+            <span id="vd-warranty" class="font-bold text-emerald-600 text-right"></span>
+          </div>
+          <div class="pt-2 border-t border-slate-200">
+            <div class="text-[11px] font-bold text-slate-700 mb-0.5">Deskripsi & Ketentuan:</div>
+            <p id="vd-desc" class="text-[11px] text-slate-600 leading-relaxed"></p>
+            <p id="vd-terms" class="text-[11px] text-amber-700 bg-amber-50 p-2 rounded-lg mt-1.5 font-medium"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 bg-white flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-semibold text-slate-500">Harga Paket</div>
+          <div id="modal-selected-price" class="text-lg font-extrabold text-blue-600">Rp0</div>
+        </div>
+        <button id="btn-add-cart" onclick="addSelectedToCart()" class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-extrabold text-xs shadow-lg shadow-blue-600/20 transition">
+          + Tambah ke Keranjang
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Wishlist -->
-  <div class="overlay" id="wishlistModal" onclick="closeOnBackdrop(event, 'wishlistModal')">
-    <div class="sheet">
-      <div class="sheet-header">
-        <h2 style="font-size:17px;font-weight:800;color:var(--navy);">Produk Favorit (Wishlist)</h2>
-        <button class="close-btn" onclick="closeModal('wishlistModal')">✕</button>
+  <!-- MODAL 2: KERANJANG & CHECKOUT + UPLOAD BUKTI BAYAR -->
+  <div id="cart-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-extrabold text-base text-slate-900">🛒 Keranjang & Pembayaran</h3>
+        <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
-      <div id="wishlistBody"></div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div id="cart-items-list" class="space-y-2.5"></div>
+
+        <!-- Voucher -->
+        <div class="flex gap-2">
+          <input type="text" id="voucher-input" placeholder="Kode promo (cth: POPIFYHEMAT)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs uppercase font-bold" />
+          <button onclick="applyVoucher()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Pakai</button>
+        </div>
+        <div id="voucher-msg" class="text-[11px] font-semibold hidden"></div>
+
+        <!-- Form Pembeli -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama / Email / No. WhatsApp Tujuan Pengiriman *</label>
+            <input type="text" id="checkout-customer" placeholder="Contoh: Firman / 0831xxxx / email@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+
+          <!-- Pilih Metode Pembayaran -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Pilih Metode Pembayaran *</label>
+            <div id="payment-methods-list" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Detail Rekening / QRIS Terpilih -->
+          <div id="payment-detail-card" class="hidden bg-blue-50/70 border border-blue-200 rounded-2xl p-3.5 text-xs space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-blue-900" id="pay-selected-name">QRIS</span>
+              <span class="text-[10px] font-bold bg-blue-600 text-white px-2 py-0.5 rounded-md" id="pay-selected-type">QRIS</span>
+            </div>
+            <div id="pay-qris-box" class="hidden text-center py-2">
+              <img id="pay-qris-img" src="" alt="QRIS POPIFY.ID" class="w-48 h-48 object-contain mx-auto rounded-xl bg-white p-2 border border-slate-200 shadow-xs" />
+              <div class="text-[10px] text-slate-500 mt-1">Simpan/Screenshot QRIS di atas lalu scan di aplikasi pembayaranmu</div>
+            </div>
+            <div id="pay-acc-box" class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200">
+              <div>
+                <div class="font-extrabold text-slate-900 text-sm" id="pay-acc-number">083185599953</div>
+                <div class="text-[10px] text-slate-500" id="pay-acc-holder">a.n. Firman Sukirman</div>
+              </div>
+              <button onclick="copyAccNumber()" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white text-[10px] font-bold">Salin</button>
+            </div>
+            <p id="pay-instructions" class="text-[11px] text-slate-600"></p>
+          </div>
+
+          <!-- Upload Bukti Transfer -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Upload Bukti Transfer (Screenshot/Foto) *</label>
+            <input type="file" id="proof-file-input" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1.5" />
+          </div>
+        </div>
+
+        <!-- Ringkasan Harga -->
+        <div class="bg-slate-50 rounded-2xl p-3.5 space-y-1.5 text-xs">
+          <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="cart-subtotal">Rp0</span></div>
+          <div class="flex justify-between text-emerald-600"><span>Diskon Voucher</span><span id="cart-discount">-Rp0</span></div>
+          <div class="flex justify-between font-extrabold text-sm text-slate-900 pt-1.5 border-t border-slate-200"><span>Total Bayar</span><span id="cart-total">Rp0</span></div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-100">
+        <button id="btn-submit-order" onclick="submitOrder()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-lg shadow-emerald-600/20 transition">
+          ✅ Kirim Pesanan & Bukti Bayar
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- Modal Riwayat Pesanan -->
-  <div class="overlay" id="historyModal" onclick="closeOnBackdrop(event, 'historyModal')">
-    <div class="sheet">
-      <div class="sheet-header">
-        <h2 style="font-size:17px;font-weight:800;color:var(--navy);">Riwayat Pesanan Saya</h2>
-        <button class="close-btn" onclick="closeModal('historyModal')">✕</button>
+  <!-- MODAL 3: MENU PESANAN SAYA (LIVE STATUS) -->
+  <div id="orders-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900">🧾 Pesanan Saya</h3>
+          <p class="text-[11px] text-slate-500">Pantau status verifikasi pembayaran secara live</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadMyOrders()" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-600 text-[11px] font-bold">↻ Refresh</button>
+          <button onclick="closeOrdersModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
       </div>
-      <div id="historyBody"></div>
+      <div id="my-orders-list" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
     </div>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-item active" onclick="resetHome()"><span>🏠</span>Beranda</button>
-    <button class="nav-item" onclick="openModal('wishlistModal')"><span>♥</span>Favorit</button>
-    <button class="nav-item" onclick="openModal('cartModal')"><span>🛒</span>Keranjang</button>
-    <button class="nav-item" onclick="openModal('historyModal')"><span>🧾</span>Pesanan</button>
-  </nav>
+  <!-- MODAL 4: MASUK / DAFTAR AKUN -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="auth-modal-title" class="font-extrabold text-lg text-slate-900">Masuk ke POPIFY.ID</h3>
+        <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-4 text-xs font-bold">
+        <button onclick="switchAuthTab('login')" id="tab-auth-login" class="py-2 rounded-lg bg-white text-slate-900 shadow-xs">Masuk</button>
+        <button onclick="switchAuthTab('register')" id="tab-auth-register" class="py-2 rounded-lg text-slate-500">Daftar Baru</button>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div id="auth-name-wrap" class="hidden">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lengkap</label>
+          <input type="text" id="auth-name" placeholder="Nama kamu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Email</label>
+          <input type="email" id="auth-email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Password</label>
+          <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+        </div>
+        <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shadow-lg shadow-blue-600/20">Masuk Sekarang</button>
+      </form>
+    </div>
+  </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- MODAL 5: TULIS ULASAN -->
+  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-extrabold text-base text-slate-900">✍️ Tulis Ulasan</h3>
+        <button onclick="closeReviewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <form onsubmit="submitReview(event)" class="space-y-3 text-xs">
+        <input type="text" id="rev-name" required placeholder="Nama kamu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+        <input type="text" id="rev-role" placeholder="Status / Instansi (cth: Mahasiswa UI / Umum)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+        <input type="text" id="rev-product" placeholder="Produk yang dibeli (cth: Netflix / ChatGPT)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200" />
+        <textarea id="rev-comment" required rows="3" placeholder="Tulis pengalaman belanjamu di POPIFY.ID..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200"></textarea>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-extrabold">Kirim Ulasan</button>
+      </form>
+    </div>
+  </div>
 
   <script>
     const cfg = window.POPIFY_CONFIG || {};
     const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
 
-    let allProducts = [];
-    let allBanners = [];
-    let allVouchers = [];
-    let settings = { whatsapp_number: cfg.DEFAULT_WHATSAPP || '6283185599953' };
-    let currentCategory = 'Semua';
-    let bannerIdx = 0;
-    let selectedProduct = null;
-    let selectedVariant = null;
-    let appliedVoucher = null;
+    // MAP LOGO APLIKASI (35 PRODUK + FALLBACK INISIAL OTOMATIS)
+    const APP_LOGOS = {
+      'netflix': 'https://cdn.simpleicons.org/netflix/E50914',
+      'youtube premium': 'https://cdn.simpleicons.org/youtube/FF0000',
+      'spotify premium': 'https://cdn.simpleicons.org/spotify/1DB954',
+      'apple music': 'https://cdn.simpleicons.org/applemusic/FA243C',
+      'chatgpt': 'https://cdn.simpleicons.org/openai/10A37F',
+      'claude ai': 'https://cdn.simpleicons.org/anthropic/D97757',
+      'gemini ai pro / plus': 'https://cdn.simpleicons.org/googlegemini/2563EB',
+      'grok ai': 'https://cdn.simpleicons.org/x/0F172A',
+      'canva pro': 'https://cdn.simpleicons.org/canva/00C4CC',
+      'capcut pro': 'https://logo.clearbit.com/capcut.com',
+      'alight motion': 'https://logo.clearbit.com/alightmotion.com',
+      'lightroom': 'https://cdn.simpleicons.org/adobelightroom/31A8FF',
+      'picsart pro': 'https://cdn.simpleicons.org/picsart/C026D3',
+      'meitu vip / vip+': 'https://logo.clearbit.com/meitu.com',
+      'wink vip+': 'https://logo.clearbit.com/wink.meitu.com',
+      'dazzscam': 'https://logo.clearbit.com/dazz.camera',
+      'disney+': 'https://logo.clearbit.com/disneyplus.com',
+      'amazon prime video': 'https://cdn.simpleicons.org/primevideo/00A8E1',
+      'hbo max': 'https://cdn.simpleicons.org/hbo/5B21B6',
+      'vidio': 'https://logo.clearbit.com/vidio.com',
+      'viu': 'https://logo.clearbit.com/viu.com',
+      'wetv': 'https://logo.clearbit.com/wetv.vip',
+      'iqiyi': 'https://logo.clearbit.com/iq.com',
+      'bstation': 'https://cdn.simpleicons.org/bilibili/00AEEC',
+      'loklok': 'https://logo.clearbit.com/loklok.com',
+      'dramabox': 'https://logo.clearbit.com/dramaboxdb.com',
+      'youku': 'https://logo.clearbit.com/youku.com',
+      'leonardo ai': 'https://logo.clearbit.com/leonardo.ai',
+      'muse ai': 'https://logo.clearbit.com/muse.ai',
+      'duolinggo': 'https://cdn.simpleicons.org/duolingo/58CC02',
+      'microsoft 365': 'https://cdn.simpleicons.org/microsoftoffice/D83B01',
+      'scribd': 'https://cdn.simpleicons.org/scribd/1E7B85',
+      'get contact': 'https://logo.clearbit.com/getcontact.com',
+      'vpn hma': 'https://logo.clearbit.com/hidemyass.com',
+      'zoom pro': 'https://cdn.simpleicons.org/zoom/2D8CFF'
+    };
 
-    let cart = JSON.parse(localStorage.getItem('popify_cart') || '[]');
-    let wishlist = JSON.parse(localStorage.getItem('popify_wish') || '[]');
-    let orderHistory = JSON.parse(localStorage.getItem('popify_orders') || '[]');
-
-    const formatRp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 2400);
+    function getAppLogoHtml(product, sizeClass = 'w-11 h-11') {
+      const key = (product.name || '').toLowerCase().trim();
+      const logoUrl = product.image_url || APP_LOGOS[key] || '';
+      const initials = (product.name || 'P').substring(0, 2).toUpperCase();
+      const bg = product.accent_color || '#2563EB';
+      if (logoUrl) {
+        return `<img src="${logoUrl}" alt="${product.name}" class="w-7 h-7 object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                <div style="display:none;background:${bg}" class="${sizeClass} rounded-2xl text-white font-extrabold text-sm items-center justify-center">${initials}</div>`;
+      }
+      return `<div style="background:${bg}" class="${sizeClass} rounded-2xl text-white font-extrabold text-sm flex items-center justify-center">${initials}</div>`;
     }
 
-    async function initStore() {
-      updateBadges();
-      renderCategories();
+    let allProducts = [];
+    let currentCategory = 'Semua';
+    let selectedProduct = null;
+    let selectedVariant = null;
+    let cart = JSON.parse(localStorage.getItem('popify_cart') || '[]');
+    let appliedVoucher = null;
+    let paymentMethods = [];
+    let selectedPayment = null;
+    let allFaqs = [];
+    let currentFaqTab = 'UMUM';
+    let currentUser = null;
+    let authMode = 'login';
 
-      const [prodRes, varRes, banRes, vouRes, setRes] = await Promise.all([
-        db.from('products').select('*').order('sort_order', { ascending: true }),
-        db.from('product_variants').select('*').order('sell_price', { ascending: true }),
-        db.from('banners').select('*').eq('is_active', true).order('sort_order', { ascending: true }),
-        db.from('vouchers').select('*').eq('is_active', true),
+    const rp = (n) => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+
+    async function initApp() {
+      updateCartBadge();
+      const { data: { session } } = await db.auth.getSession();
+      if (session?.user) setLoggedInUser(session.user);
+
+      db.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) setLoggedInUser(session.user);
+        else setLoggedOutUser();
+      });
+
+      const [prodRes, banRes, payRes, revRes, faqRes, setRes] = await Promise.all([
+        db.from('products').select('*, product_variants(*)').order('sort_order', { ascending: true }),
+        db.from('banners').select('*').eq('is_active', true).order('sort_order'),
+        db.from('payment_methods').select('*').eq('is_active', true).order('sort_order'),
+        db.from('reviews').select('*').eq('is_visible', true).order('created_at', { ascending: false }).limit(6),
+        db.from('faqs').select('*').order('sort_order'),
         db.from('store_settings').select('*').eq('id', 1).single()
       ]);
 
+      allProducts = prodRes.data || [];
+      paymentMethods = payRes.data || [];
+      allFaqs = faqRes.data || [];
+
       if (setRes.data) {
-        settings = setRes.data;
-        document.getElementById('topbarText').textContent = settings.announcement;
+        document.getElementById('top-announcement').textContent = '⚡ ' + setRes.data.announcement;
+        const wa = setRes.data.whatsapp_number || '6283185599953';
+        document.getElementById('help-wa-link').href = `https://wa.me/${wa}?text=${encodeURIComponent('Halo Admin POPIFY.ID, saya butuh bantuan.')}`;
       }
 
-      const variants = varRes.data || [];
-      allProducts = (prodRes.data || []).map(p => {
-        const pVars = variants.filter(v => v.product_id === p.id);
-        const minPrice = pVars.length ? Math.min(...pVars.map(v => v.sell_price)) : 0;
-        const totalStock = pVars.reduce((sum, v) => sum + (v.stock || 0), 0);
-        const totalSold = pVars.reduce((sum, v) => sum + (v.sold_count || 0), 0);
-        return { ...p, variants: pVars, minPrice, totalStock, totalSold };
-      });
-
-      allBanners = banRes.data || [];
-      allVouchers = vouRes.data || [];
-
-      renderBanner();
-      renderCatalog();
+      if (banRes.data?.length) renderBanners(banRes.data);
+      renderProducts();
+      renderPaymentMethods();
+      renderReviews(revRes.data || []);
+      renderFaqs();
+      checkSavedOrderBadge();
     }
 
-    function renderBanner() {
-      if (!allBanners.length) return;
-      const b = allBanners[bannerIdx % allBanners.length];
-      document.getElementById('bannerBadge').textContent = b.badge_text || 'PROMO';
-      document.getElementById('bannerTitle').textContent = b.title;
-      document.getElementById('bannerSub').textContent = b.subtitle || '';
-      const cta = document.getElementById('bannerCta');
-      cta.textContent = b.cta_text || 'Belanja Sekarang';
-      cta.onclick = () => selectCategory(b.target_category || 'Semua');
-
-      document.getElementById('bannerDots').innerHTML = allBanners.map((_, i) =>
-        `<div class="hero-dot ${i === bannerIdx ? 'active' : ''}" onclick="setBanner(${i})"></div>`
-      ).join('');
+    function setLoggedInUser(user) {
+      currentUser = user;
+      document.getElementById('auth-guest-btns').classList.add('hidden');
+      const pill = document.getElementById('auth-user-pill');
+      pill.classList.remove('hidden');
+      pill.classList.add('flex');
+      const name = user.user_metadata?.full_name || user.email.split('@')[0];
+      document.getElementById('user-display-name').textContent = name;
+      document.getElementById('user-avatar-char').textContent = name[0].toUpperCase();
+      document.getElementById('checkout-customer').value = `${name} (${user.email})`;
     }
 
-    function setBanner(i) {
-      bannerIdx = i;
-      renderBanner();
+    function setLoggedOutUser() {
+      currentUser = null;
+      document.getElementById('auth-guest-btns').classList.remove('hidden');
+      document.getElementById('auth-user-pill').classList.add('hidden');
+      document.getElementById('auth-user-pill').classList.remove('flex');
     }
 
-    setInterval(() => {
-      if (allBanners.length > 1) {
-        bannerIdx = (bannerIdx + 1) % allBanners.length;
-        renderBanner();
-      }
-    }, 5000);
-
-    function renderCategories() {
-      const list = ['Semua', 'Terlaris', 'Stok Ready', 'Streaming', 'AI', 'Editing', 'Musik', 'Produktivitas'];
-      document.getElementById('categoryBar').innerHTML = list.map(c =>
-        `<button class="cat-chip ${currentCategory === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
-      ).join('');
+    function renderBanners(banners) {
+      const colors = [
+        'from-blue-600 via-indigo-600 to-violet-600',
+        'from-slate-900 via-blue-950 to-indigo-900',
+        'from-emerald-600 via-teal-600 to-cyan-700'
+      ];
+      document.getElementById('banner-container').innerHTML = banners.map((b, i) => `
+        <div class="min-w-[88%] sm:min-w-[440px] snap-start rounded-2xl bg-gradient-to-r ${colors[i % colors.length]} p-5 text-white shadow-md flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full mb-2">${b.badge_text || 'PROMO'}</span>
+            <h2 class="text-lg sm:text-xl font-extrabold leading-snug">${b.title}</h2>
+            <p class="text-xs text-white/85 mt-1">${b.subtitle || ''}</p>
+          </div>
+          <button onclick="setCategory('${b.target_category || 'Semua'}');document.getElementById('katalog').scrollIntoView()" class="self-start mt-4 bg-white text-slate-900 font-extrabold text-xs px-4 py-2 rounded-xl shadow-xs">
+            ${b.cta_text || 'Belanja Sekarang'} →
+          </button>
+        </div>
+      `).join('');
     }
 
-    function selectCategory(cat) {
+    function setCategory(cat) {
       currentCategory = cat;
-      renderCategories();
-      renderCatalog();
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-pill active px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white shrink-0 transition shadow-sm'
+          : 'cat-pill px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 shrink-0 transition';
+      });
+      renderProducts();
     }
 
-    function resetHome() {
-      currentCategory = 'Semua';
-      document.getElementById('searchInput').value = '';
-      renderCategories();
-      renderCatalog();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderCatalog() {
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const sort = document.getElementById('sortSelect').value;
-
-      let filtered = allProducts.filter(p => {
-        const matchCat =
-          currentCategory === 'Semua' ? true :
-          currentCategory === 'Terlaris' ? p.is_bestseller :
-          currentCategory === 'Stok Ready' ? p.totalStock > 0 :
-          p.category === currentCategory;
-        const matchSearch = !q || p.name.toLowerCase().includes(q) || (p.short_desc || '').toLowerCase().includes(q) ||
-          p.variants.some(v => v.name.toLowerCase().includes(q));
-        return matchCat && matchSearch;
+    function renderProducts() {
+      const q = document.getElementById('search-input').value.toLowerCase().trim();
+      const filtered = allProducts.filter(p => {
+        const matchCat = currentCategory === 'Semua' || p.category === currentCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.short_desc || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
       });
 
-      if (sort === 'bestseller') filtered.sort((a, b) => b.totalSold - a.totalSold);
-      if (sort === 'cheapest') filtered.sort((a, b) => a.minPrice - b.minPrice);
-      if (sort === 'stock') filtered.sort((a, b) => b.totalStock - a.totalStock);
-
-      document.getElementById('resultCount').textContent = `${filtered.length} Layanan Tersedia`;
-
-      const grid = document.getElementById('productGrid');
+      const grid = document.getElementById('product-grid');
       if (!filtered.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--muted);">Produk tidak ditemukan. Coba kata kunci atau kategori lain.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-sm">Produk tidak ditemukan. Coba kata kunci lain.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(p => {
-        const isWished = wishlist.includes(p.id);
+        const variants = p.product_variants || [];
+        const minPrice = variants.length ? Math.min(...variants.map(v => v.sell_price)) : 0;
+        const totalStock = variants.reduce((s, v) => s + (v.stock || 0), 0);
+        const totalSold = variants.reduce((s, v) => s + (v.sold_count || 0), 0);
+
         return `
-          <div class="card" onclick="openProduct('${p.id}')">
+          <div onclick="openProductModal('${p.id}')" class="group bg-white rounded-2xl p-3.5 border border-slate-200/80 hover:border-blue-400 card-shadow cursor-pointer transition flex flex-col justify-between">
             <div>
-              <div class="card-top">
-                <div class="app-icon" style="background:${p.accent_color || '#2563EB'}">${p.name.charAt(0)}</div>
-                <button class="wish-btn" onclick="toggleWish(event, '${p.id}')" style="color:${isWished ? '#EF4444' : '#94A3B8'}">♥</button>
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden shrink-0 group-hover:scale-105 transition">
+                  ${getAppLogoHtml(p)}
+                </div>
+                ${p.badge ? `<span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 tracking-wide">${p.badge}</span>` : ''}
               </div>
-              <span class="card-badge">${p.badge || p.category}</span>
-              <div class="card-title">${p.name}</div>
-              <div class="card-desc">${p.short_desc || ''}</div>
+              <h3 class="font-extrabold text-sm text-slate-900 mt-3 line-clamp-1">${p.name}</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">${p.short_desc || ''}</p>
             </div>
-            <div class="card-footer">
-              <div>
-                <div class="price-label">Mulai dari</div>
-                <div class="price-val">${formatRp(p.minPrice)}</div>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                <span>${variants.length} Paket</span>
+                <span>${totalSold > 0 ? totalSold + ' terjual' : 'Ready'}</span>
               </div>
-              <span class="stock-pill ${p.totalStock > 0 ? 'stock-ok' : 'stock-empty'}">
-                ${p.totalStock > 0 ? `Stok ${p.totalStock}` : 'Habis / PO'}
-              </span>
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] text-slate-400 block leading-none">Mulai</span>
+                  <span class="font-extrabold text-sm text-blue-600">${rp(minPrice)}</span>
+                </div>
+                <span class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold ${totalStock > 0 ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}">
+                  ${totalStock > 0 ? 'Pilih' : 'Cek'}
+                </span>
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function openProduct(productId) {
+    function openProductModal(productId) {
       selectedProduct = allProducts.find(p => p.id === productId);
       if (!selectedProduct) return;
-      selectedVariant = selectedProduct.variants.find(v => v.stock > 0) || selectedProduct.variants[0];
+      const variants = selectedProduct.product_variants || [];
+      selectedVariant = variants.find(v => v.stock > 0) || variants[0] || null;
 
-      document.getElementById('mCat').textContent = selectedProduct.category;
-      document.getElementById('mTitle').textContent = selectedProduct.name;
-      document.getElementById('mShortDesc').textContent = selectedProduct.short_desc || '';
+      document.getElementById('modal-app-logo').innerHTML = getAppLogoHtml(selectedProduct);
+      document.getElementById('modal-app-cat').textContent = selectedProduct.category;
+      document.getElementById('modal-app-name').textContent = selectedProduct.name;
+      document.getElementById('modal-app-desc').textContent = selectedProduct.short_desc || '';
 
-      renderVariantModal();
-      openModal('productModal');
+      renderVariantOptions();
+      document.getElementById('product-modal').classList.remove('hidden');
     }
 
-    function renderVariantModal() {
-      const vars = selectedProduct.variants;
-      document.getElementById('mVariants').innerHTML = vars.map(v => `
-        <div class="var-item ${selectedVariant && selectedVariant.id === v.id ? 'selected' : ''}" onclick="selectVariant('${v.id}')">
-          <div class="var-top">
-            <div class="var-name">${v.name}</div>
-            <div class="var-price">${formatRp(v.sell_price)}</div>
-          </div>
-          <div class="var-meta">
-            <span>⏱ ${v.duration || '-'}</span>
-            <span>📦 Stok: ${v.stock}</span>
-            <span>🔥 Terjual: ${v.sold_count}</span>
-          </div>
-        </div>
-      `).join('');
+    function closeProductModal() { document.getElementById('product-modal').classList.add('hidden'); }
+
+    function renderVariantOptions() {
+      const variants = selectedProduct.product_variants || [];
+      document.getElementById('modal-variants-list').innerHTML = variants.map(v => {
+        const isSel = selectedVariant && selectedVariant.id === v.id;
+        return `
+          <button onclick="selectVariant('${v.id}')" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 ${isSel ? 'border-blue-600 bg-blue-50/70' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div>
+              <div class="font-bold text-xs text-slate-900">${v.name}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${v.duration || ''} • Stok: <strong class="${v.stock > 0 ? 'text-emerald-600' : 'text-rose-500'}">${v.stock > 0 ? v.stock : 'Habis'}</strong></div>
+            </div>
+            <div class="font-extrabold text-xs text-blue-600 shrink-0">${rp(v.sell_price)}</div>
+          </button>
+        `;
+      }).join('');
 
       if (selectedVariant) {
-        document.getElementById('mVariantDetail').innerHTML = `
-          <p><strong>Tipe Akun:</strong> ${selectedVariant.account_type || '-'}</p>
-          <p><strong>Deskripsi:</strong> ${selectedVariant.description || '-'}</p>
-          <p><strong>Garansi:</strong> ${selectedVariant.warranty || '-'}</p>
-          <p><strong>Ketentuan:</strong> ${selectedVariant.terms || '-'}</p>
-        `;
-        const btn = document.getElementById('mAddBtn');
-        btn.disabled = false;
-        btn.textContent = selectedVariant.stock > 0
-          ? `+ Tambah ke Keranjang (${formatRp(selectedVariant.sell_price)})`
-          : `+ Pesan / Tanya Stok (${formatRp(selectedVariant.sell_price)})`;
+        document.getElementById('vd-meta').textContent = `${selectedVariant.duration || '-'} (${selectedVariant.account_type || '-'})`;
+        document.getElementById('vd-warranty').textContent = selectedVariant.warranty || '-';
+        document.getElementById('vd-desc').textContent = selectedVariant.description || '-';
+        document.getElementById('vd-terms').textContent = '⚠️ Ketentuan: ' + (selectedVariant.terms || '-');
+        document.getElementById('modal-selected-price').textContent = rp(selectedVariant.sell_price);
+        const btn = document.getElementById('btn-add-cart');
+        btn.disabled = selectedVariant.stock <= 0;
+        btn.textContent = selectedVariant.stock > 0 ? '+ Tambah ke Keranjang' : 'Stok Sedang Habis';
       }
     }
 
-    function selectVariant(varId) {
-      selectedVariant = selectedProduct.variants.find(v => v.id === varId);
-      renderVariantModal();
+    function selectVariant(vid) {
+      selectedVariant = (selectedProduct.product_variants || []).find(v => v.id === vid);
+      renderVariantOptions();
     }
 
     function addSelectedToCart() {
-      if (!selectedProduct || !selectedVariant) return;
-      const existing = cart.find(c => c.variantId === selectedVariant.id);
-      if (existing) {
-        existing.qty += 1;
-      } else {
+      if (!selectedVariant || selectedVariant.stock <= 0) return;
+      const existing = cart.find(c => c.variant_id === selectedVariant.id);
+      if (existing) existing.qty += 1;
+      else {
         cart.push({
-          productId: selectedProduct.id,
-          productName: selectedProduct.name,
-          variantId: selectedVariant.id,
-          variantName: selectedVariant.name,
+          product_name: selectedProduct.name,
+          variant_id: selectedVariant.id,
+          variant_name: selectedVariant.name,
           price: selectedVariant.sell_price,
           qty: 1
         });
       }
-      saveCart();
-      closeModal('productModal');
-      showToast('Ditambahkan ke keranjang');
-    }
-
-    function saveCart() {
       localStorage.setItem('popify_cart', JSON.stringify(cart));
-      updateBadges();
+      updateCartBadge();
+      closeProductModal();
+      openCartModal();
     }
 
-    function toggleWish(e, productId) {
-      e.stopPropagation();
-      if (wishlist.includes(productId)) {
-        wishlist = wishlist.filter(id => id !== productId);
-        showToast('Dihapus dari favorit');
+    function updateCartBadge() {
+      const count = cart.reduce((s, c) => s + c.qty, 0);
+      const badge = document.getElementById('cart-count');
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function renderPaymentMethods() {
+      const box = document.getElementById('payment-methods-list');
+      box.innerHTML = paymentMethods.map(pm => {
+        const active = selectedPayment && selectedPayment.id === pm.id;
+        return `
+          <button type="button" onclick="selectPaymentMethod('${pm.id}')" class="p-2.5 rounded-xl border text-left transition ${active ? 'border-blue-600 bg-blue-50 font-extrabold text-blue-900' : 'border-slate-200 bg-white text-slate-700 font-semibold'}">
+            <div class="text-xs">${pm.name}</div>
+            <div class="text-[10px] text-slate-400">${pm.type}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPaymentMethod(id) {
+      selectedPayment = paymentMethods.find(p => p.id === id);
+      renderPaymentMethods();
+      if (!selectedPayment) return;
+      document.getElementById('payment-detail-card').classList.remove('hidden');
+      document.getElementById('pay-selected-name').textContent = selectedPayment.name;
+      document.getElementById('pay-selected-type').textContent = selectedPayment.type;
+      document.getElementById('pay-instructions').textContent = selectedPayment.instructions || '';
+
+      const qrisBox = document.getElementById('pay-qris-box');
+      const accBox = document.getElementById('pay-acc-box');
+      if (selectedPayment.qris_url) {
+        qrisBox.classList.remove('hidden');
+        document.getElementById('pay-qris-img').src = selectedPayment.qris_url;
       } else {
-        wishlist.push(productId);
-        showToast('Disimpan ke favorit');
+        qrisBox.classList.add('hidden');
       }
-      localStorage.setItem('popify_wish', JSON.stringify(wishlist));
-      updateBadges();
-      renderCatalog();
+
+      if (selectedPayment.account_number && selectedPayment.account_number !== '-') {
+        accBox.classList.remove('hidden');
+        document.getElementById('pay-acc-number').textContent = selectedPayment.account_number;
+        document.getElementById('pay-acc-holder').textContent = 'a.n. ' + (selectedPayment.account_name || 'POPIFY.ID');
+      } else {
+        accBox.classList.add('hidden');
+      }
     }
 
-    function updateBadges() {
-      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
-      document.getElementById('cartBadge').textContent = totalQty;
-      document.getElementById('wishBadge').textContent = wishlist.length;
+    function copyAccNumber() {
+      if (!selectedPayment) return;
+      navigator.clipboard.writeText(selectedPayment.account_number);
+      alert('Nomor berhasil disalin: ' + selectedPayment.account_number);
     }
 
-    function openModal(id) {
-      if (id === 'cartModal') renderCart();
-      if (id === 'wishlistModal') renderWishlist();
-      if (id === 'historyModal') renderHistory();
-      document.getElementById(id).classList.add('open');
+    function openCartModal() {
+      renderCartItems();
+      document.getElementById('cart-modal').classList.remove('hidden');
     }
+    function closeCartModal() { document.getElementById('cart-modal').classList.add('hidden'); }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    function closeOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
-    function renderCart() {
-      const container = document.getElementById('cartItems');
-      const checkoutSec = document.getElementById('cartCheckoutSection');
+    function renderCartItems() {
+      const list = document.getElementById('cart-items-list');
       if (!cart.length) {
-        container.innerHTML = `<div style="text-align:center;padding:30px 10px;color:var(--muted);">Keranjang belanja masih kosong.</div>`;
-        checkoutSec.style.display = 'none';
+        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">Keranjang masih kosong. Yuk pilih aplikasi dulu!</div>`;
+        document.getElementById('cart-subtotal').textContent = 'Rp0';
+        document.getElementById('cart-discount').textContent = '-Rp0';
+        document.getElementById('cart-total').textContent = 'Rp0';
         return;
       }
-      checkoutSec.style.display = 'block';
-      container.innerHTML = cart.map((item, idx) => `
-        <div class="cart-row">
+
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
           <div>
-            <div style="font-size:13px;font-weight:700;color:var(--navy);">${item.productName}</div>
-            <div style="font-size:11.5px;color:var(--muted);">${item.variantName}</div>
-            <div style="font-size:12.5px;font-weight:700;color:var(--blue);margin-top:2px;">${formatRp(item.price)}</div>
+            <div class="font-extrabold text-xs text-slate-900">${item.product_name}</div>
+            <div class="text-[11px] text-slate-500">${item.variant_name} • ${rp(item.price)}</div>
           </div>
-          <div class="qty-ctrl">
-            <button class="qty-btn" onclick="changeQty(${idx}, -1)">-</button>
-            <span style="font-size:13px;font-weight:700;">${item.qty}</span>
-            <button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button>
+          <div class="flex items-center gap-2">
+            <button onclick="changeQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold text-xs">-</button>
+            <span class="text-xs font-extrabold">${item.qty}</span>
+            <button onclick="changeQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-200 font-bold text-xs">+</button>
           </div>
         </div>
       `).join('');
-      recalcTotals();
+
+      const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      let discount = 0;
+      if (appliedVoucher && subtotal >= (appliedVoucher.min_purchase || 0)) {
+        discount = appliedVoucher.discount_type === 'percent'
+          ? Math.round(subtotal * appliedVoucher.discount_value / 100)
+          : appliedVoucher.discount_value;
+      }
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('cart-subtotal').textContent = rp(subtotal);
+      document.getElementById('cart-discount').textContent = '-' + rp(discount);
+      document.getElementById('cart-total').textContent = rp(total);
     }
 
     function changeQty(idx, delta) {
       cart[idx].qty += delta;
       if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      saveCart();
-      renderCart();
+      localStorage.setItem('popify_cart', JSON.stringify(cart));
+      updateCartBadge();
+      renderCartItems();
     }
 
-    function applyVoucher() {
-      const code = document.getElementById('voucherInput').value.trim().toUpperCase();
-      const found = allVouchers.find(v => v.code.toUpperCase() === code);
-      const msgEl = document.getElementById('voucherMsg');
-      if (!found) {
+    async function applyVoucher() {
+      const code = document.getElementById('voucher-input').value.trim().toUpperCase();
+      const msg = document.getElementById('voucher-msg');
+      if (!code) return;
+      const { data } = await db.from('vouchers').select('*').eq('code', code).eq('is_active', true).single();
+      msg.classList.remove('hidden');
+      if (!data) {
         appliedVoucher = null;
-        msgEl.style.color = 'var(--danger)';
-        msgEl.textContent = 'Kode voucher tidak valid atau sudah tidak aktif.';
-        recalcTotals();
+        msg.className = 'text-[11px] font-bold text-rose-600';
+        msg.textContent = 'Kode voucher tidak valid atau sudah nonaktif.';
+      } else {
+        appliedVoucher = data;
+        msg.className = 'text-[11px] font-bold text-emerald-600';
+        msg.textContent = `Voucher ${data.code} berhasil dipakai!`;
+      }
+      renderCartItems();
+    }
+
+    async function submitOrder() {
+      if (!cart.length) return alert('Keranjang masih kosong.');
+      const customer = document.getElementById('checkout-customer').value.trim();
+      if (!customer) return alert('Isi nama / WhatsApp / email tujuan pengiriman terlebih dahulu.');
+      if (!selectedPayment) return alert('Pilih metode pembayaran terlebih dahulu.');
+      const fileInput = document.getElementById('proof-file-input');
+      if (!fileInput.files.length) return alert('Silakan upload foto bukti transfer terlebih dahulu.');
+
+      const btn = document.getElementById('btn-submit-order');
+      btn.disabled = true;
+      btn.textContent = '⏳ Mengunggah Bukti & Menyimpan Pesanan...';
+
+      try {
+        const file = fileInput.files[0];
+        const ext = file.name.split('.').pop();
+        const fileName = `proof_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const { error: upErr } = await db.storage.from('payment-proofs').upload(fileName, file);
+        if (upErr) throw upErr;
+
+        const { data: pubData } = db.storage.from('payment-proofs').getPublicUrl(fileName);
+        const proofUrl = pubData.publicUrl;
+
+        const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        let discount = 0;
+        if (appliedVoucher && subtotal >= (appliedVoucher.min_purchase || 0)) {
+          discount = appliedVoucher.discount_type === 'percent'
+            ? Math.round(subtotal * appliedVoucher.discount_value / 100)
+            : appliedVoucher.discount_value;
+        }
+        const total = Math.max(0, subtotal - discount);
+        const orderCode = 'POP-' + Math.floor(100000 + Math.random() * 900000);
+
+        const { error: ordErr } = await db.from('orders').insert({
+          order_code: orderCode,
+          user_id: currentUser ? currentUser.id : null,
+          customer_name: customer,
+          customer_email: currentUser ? currentUser.email : null,
+          items: cart,
+          subtotal,
+          discount,
+          total,
+          voucher_code: appliedVoucher ? appliedVoucher.code : null,
+          payment_method: selectedPayment.name,
+          proof_url: proofUrl,
+          status: 'Menunggu Verifikasi'
+        });
+        if (ordErr) throw ordErr;
+
+        // Simpan kode pesanan lokal agar pelanggan tanpa login tetap bisa pantau di Menu Pesanan
+        const savedCodes = JSON.parse(localStorage.getItem('popify_order_codes') || '[]');
+        savedCodes.unshift(orderCode);
+        localStorage.setItem('popify_order_codes', JSON.stringify(savedCodes.slice(0, 20)));
+
+        cart = [];
+        localStorage.setItem('popify_cart', '[]');
+        updateCartBadge();
+        checkSavedOrderBadge();
+        closeCartModal();
+        openOrdersModal();
+      } catch (err) {
+        alert('Gagal mengirim pesanan: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✅ Kirim Pesanan & Bukti Bayar';
+      }
+    }
+
+    function checkSavedOrderBadge() {
+      const saved = JSON.parse(localStorage.getItem('popify_order_codes') || '[]');
+      document.getElementById('order-badge').classList.toggle('hidden', saved.length === 0 && !currentUser);
+    }
+
+    async function openOrdersModal() {
+      document.getElementById('orders-modal').classList.remove('hidden');
+      await loadMyOrders();
+    }
+    function closeOrdersModal() { document.getElementById('orders-modal').classList.add('hidden'); }
+
+    async function loadMyOrders() {
+      const box = document.getElementById('my-orders-list');
+      box.innerHTML = `<div class="text-center py-6 text-slate-400">Memuat riwayat pesanan...</div>`;
+      const savedCodes = JSON.parse(localStorage.getItem('popify_order_codes') || '[]');
+
+      let query = db.from('orders').select('*').order('created_at', { ascending: false }).limit(20);
+      if (currentUser) {
+        query = query.eq('user_id', currentUser.id);
+      } else if (savedCodes.length) {
+        query = query.in('order_code', savedCodes);
+      } else {
+        box.innerHTML = `<div class="text-center py-8 text-slate-400">Belum ada pesanan. Silakan checkout produk terlebih dahulu atau Masuk ke akunmu.</div>`;
         return;
       }
-      appliedVoucher = found;
-      msgEl.style.color = 'var(--success)';
-      msgEl.textContent = `Voucher ${found.code} berhasil dipasang!`;
-      recalcTotals();
-    }
 
-    function recalcTotals() {
-      const subtotal = cart.reduce((s, c) => s + (c.price * c.qty), 0);
-      let discount = 0;
-      if (appliedVoucher && subtotal >= (appliedVoucher.min_purchase || 0)) {
-        discount = appliedVoucher.discount_type === 'percent'
-          ? Math.round(subtotal * (appliedVoucher.discount_value / 100))
-          : appliedVoucher.discount_value;
-      }
-      const total = Math.max(0, subtotal - discount);
-      document.getElementById('subTotalText').textContent = formatRp(subtotal);
-      document.getElementById('discText').textContent = '-' + formatRp(discount);
-      document.getElementById('grandTotalText').textContent = formatRp(total);
-      return { subtotal, discount, total };
-    }
-
-    async function checkoutWhatsApp() {
-      if (!cart.length) return;
-      const buyer = document.getElementById('buyerName').value.trim() || 'Pelanggan';
-      const { subtotal, discount, total } = recalcTotals();
-      const orderCode = 'PFY-' + Date.now().toString().slice(-6);
-
-      // Simpan pesanan ke Supabase
-      await db.from('orders').insert({
-        order_code: orderCode,
-        customer_name: buyer,
-        items: cart,
-        subtotal,
-        discount,
-        total,
-        voucher_code: appliedVoucher ? appliedVoucher.code : null
-      });
-
-      // Simpan ke riwayat lokal HP pembeli
-      orderHistory.unshift({ orderCode, buyer, items: [...cart], total, date: new Date().toLocaleString('id-ID') });
-      localStorage.setItem('popify_orders', JSON.stringify(orderHistory));
-
-      // Format pesan WhatsApp
-      const lines = cart.map((c, i) => `${i + 1}. *${c.productName}* - ${c.variantName} (${c.qty}x) = ${formatRp(c.price * c.qty)}`).join('\n');
-      const text = `Halo Admin *POPFIY.ID* 👋\nSaya ingin memesan layanan digital berikut:\n\n*Kode Order:* ${orderCode}\n*Nama/Catatan:* ${buyer}\n\n*Detail Pesanan:*\n${lines}\n\nSubtotal: ${formatRp(subtotal)}\nDiskon: -${formatRp(discount)}\n*Total Bayar: ${formatRp(total)}*\n\nMohon info metode pembayaran (QRIS / E-Wallet / Transfer). Terima kasih!`;
-
-      const wa = (settings.whatsapp_number || '6283185599953').replace(/[^0-9]/g, '');
-      cart = [];
-      appliedVoucher = null;
-      saveCart();
-      closeModal('cartModal');
-      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, '_blank');
-    }
-
-    function renderWishlist() {
-      const items = allProducts.filter(p => wishlist.includes(p.id));
-      const body = document.getElementById('wishlistBody');
-      if (!items.length) {
-        body.innerHTML = `<div style="text-align:center;padding:30px 10px;color:var(--muted);">Belum ada produk favorit.</div>`;
+      const { data } = await query;
+      if (!data?.length) {
+        box.innerHTML = `<div class="text-center py-8 text-slate-400">Belum ada riwayat pesanan ditemukan.</div>`;
         return;
       }
-      body.innerHTML = items.map(p => `
-        <div class="cart-row" onclick="closeModal('wishlistModal');openProduct('${p.id}')" style="cursor:pointer;">
+
+      box.innerHTML = data.map(o => {
+        const badgeColor = o.status === 'Selesai / Lunas' ? 'bg-emerald-100 text-emerald-700'
+          : o.status === 'Diproses' ? 'bg-blue-100 text-blue-700'
+          : o.status === 'Ditolak' ? 'bg-rose-100 text-rose-700'
+          : 'bg-amber-100 text-amber-700';
+        const itemsText = (o.items || []).map(i => `${i.product_name} (${i.variant_name}) x${i.qty}`).join(', ');
+        return `
+          <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-slate-900">${o.order_code}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeColor}">${o.status}</span>
+            </div>
+            <div class="text-slate-700 font-semibold">${itemsText}</div>
+            <div class="flex justify-between text-[11px] text-slate-500">
+              <span>Metode: <strong>${o.payment_method || '-'}</strong></span>
+              <span class="font-extrabold text-blue-600">${rp(o.total)}</span>
+            </div>
+            ${o.admin_note ? `<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px]"><strong>Catatan / Akses Akun dari Admin:</strong><br/>${o.admin_note}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReviews(reviews) {
+      document.getElementById('reviews-grid').innerHTML = reviews.map(r => `
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow flex flex-col justify-between">
           <div>
-            <div style="font-size:13.5px;font-weight:700;">${p.name}</div>
-            <div style="font-size:11.5px;color:var(--blue);font-weight:700;">Mulai ${formatRp(p.minPrice)}</div>
+            <div class="flex items-center justify-between">
+              <span class="text-amber-400 text-xs">★★★★★</span>
+              <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">${r.product_name || 'Member'}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">"${r.comment}"</p>
           </div>
-          <button class="qty-btn" onclick="toggleWish(event,'${p.id}');renderWishlist()">✕</button>
+          <div class="mt-3 pt-2.5 border-t border-slate-100">
+            <div class="font-extrabold text-xs text-slate-900">${r.customer_name}</div>
+            <div class="text-[10px] text-slate-400">${r.role_label || 'Pelanggan Terverifikasi'}</div>
+          </div>
         </div>
       `).join('');
     }
 
-    function renderHistory() {
-      const body = document.getElementById('historyBody');
-      if (!orderHistory.length) {
-        body.innerHTML = `<div style="text-align:center;padding:30px 10px;color:var(--muted);">Belum ada riwayat pesanan di perangkat ini.</div>`;
-        return;
+    function switchFaqTab(tab) {
+      currentFaqTab = tab;
+      document.getElementById('faq-tab-UMUM').className = tab === 'UMUM'
+        ? 'py-2.5 rounded-xl text-xs font-extrabold tracking-wide bg-slate-900 text-white shadow transition'
+        : 'py-2.5 rounded-xl text-xs font-extrabold tracking-wide text-slate-600 transition';
+      document.getElementById('faq-tab-LANGGANAN').className = tab === 'LANGGANAN'
+        ? 'py-2.5 rounded-xl text-xs font-extrabold tracking-wide bg-slate-900 text-white shadow transition'
+        : 'py-2.5 rounded-xl text-xs font-extrabold tracking-wide text-slate-600 transition';
+      renderFaqs();
+    }
+
+    function renderFaqs() {
+      const list = allFaqs.filter(f => f.category === currentFaqTab);
+      document.getElementById('faq-list').innerHTML = list.map((f, idx) => `
+        <div class="bg-slate-900 text-white rounded-2xl overflow-hidden border border-slate-800">
+          <button onclick="toggleFaqItem(${idx})" class="w-full p-4 text-left flex items-center justify-between gap-3 font-bold text-xs sm:text-sm">
+            <span>${f.question}</span>
+            <span id="faq-icon-${idx}" class="text-slate-400 transition-transform">⌄</span>
+          </button>
+          <div id="faq-ans-${idx}" class="hidden px-4 pb-4 text-xs text-slate-300 leading-relaxed border-t border-slate-800 pt-3">
+            ${f.answer}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleFaqItem(idx) {
+      const ans = document.getElementById('faq-ans-' + idx);
+      const icon = document.getElementById('faq-icon-' + idx);
+      ans.classList.toggle('hidden');
+      icon.style.transform = ans.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+
+    function toggleHelpPopup() { document.getElementById('help-popup').classList.toggle('hidden'); }
+
+    function openAuthModal(mode) {
+      switchAuthTab(mode);
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+    function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('auth-modal-title').textContent = mode === 'login' ? 'Masuk ke POPIFY.ID' : 'Daftar Akun POPIFY.ID';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', mode === 'login');
+      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Masuk Sekarang' : 'Daftar & Masuk';
+      document.getElementById('tab-auth-login').className = mode === 'login' ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs' : 'py-2 rounded-lg text-slate-500';
+      document.getElementById('tab-auth-register').className = mode === 'register' ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs' : 'py-2 rounded-lg text-slate-500';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const name = document.getElementById('auth-name').value.trim();
+      const btn = document.getElementById('auth-submit-btn');
+      btn.disabled = true;
+
+      try {
+        if (authMode === 'register') {
+          const { error } = await db.auth.signUp({ email, password, options: { data: { full_name: name || email.split('@')[0] } } });
+          if (error) throw error;
+          alert('Pendaftaran berhasil! Selamat datang di POPIFY.ID.');
+        } else {
+          const { error } = await db.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        }
+        closeAuthModal();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
       }
-      body.innerHTML = orderHistory.map(o => `
-        <div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
-          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--navy);">
-            <span>${o.orderCode}</span><span style="color:var(--blue);">${formatRp(o.total)}</span>
-          </div>
-          <div style="font-size:11px;color:var(--muted);margin:4px 0;">${o.date} • ${o.buyer}</div>
-          <div style="font-size:11.5px;">${o.items.map(i => `${i.productName} (${i.variantName}) x${i.qty}`).join(', ')}</div>
-        </div>
-      `).join('');
     }
 
-    initStore();
+    async function logoutUser() {
+      await db.auth.signOut();
+      alert('Berhasil keluar dari akun.');
+    }
+
+    function openReviewModal() { document.getElementById('review-modal').classList.remove('hidden'); }
+    function closeReviewModal() { document.getElementById('review-modal').classList.add('hidden'); }
+
+    async function submitReview(e) {
+      e.preventDefault();
+      const payload = {
+        customer_name: document.getElementById('rev-name').value.trim(),
+        role_label: document.getElementById('rev-role').value.trim() || 'Pelanggan POPIFY.ID',
+        product_name: document.getElementById('rev-product').value.trim() || 'Aplikasi Premium',
+        comment: document.getElementById('rev-comment').value.trim(),
+        rating: 5,
+        is_visible: true
+      };
+      const { error } = await db.from('reviews').insert(payload);
+      if (error) return alert('Gagal mengirim ulasan: ' + error.message);
+      closeReviewModal();
+      alert('Terima kasih! Ulasan kamu sudah tampil.');
+      const { data } = await db.from('reviews').select('*').eq('is_visible', true).order('created_at', { ascending: false }).limit(6);
+      renderReviews(data || []);
+    }
+
+    initApp();
   </script>
 </body>
 </html>
